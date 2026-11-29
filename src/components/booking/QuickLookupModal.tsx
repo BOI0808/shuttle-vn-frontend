@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -11,6 +11,7 @@ import { QuickLookupResults } from "@/components/booking/QuickLookupResults";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
+import { ModalDialog } from "@/components/ui/ModalDialog";
 import {
   OperationsEmptyCard,
   OperationsErrorCard,
@@ -23,6 +24,7 @@ import { getErrorMessage } from "@/utils";
 
 const PHONE_PATTERN = /^\+?\d{8,15}$/;
 const BOOKING_CODE_PREFIX = "DS-";
+const KEYWORD_FIELD = "#quick-lookup-keyword";
 
 function isSupportedKeyword(value: string): boolean {
   if (value.includes("@")) return true;
@@ -45,12 +47,15 @@ type LookupFormData = z.infer<typeof lookupSchema>;
 
 interface QuickLookupModalProps {
   onClose: () => void;
+  restoreFocus: () => void;
 }
 
-export function QuickLookupModal({ onClose }: QuickLookupModalProps) {
+export function QuickLookupModal({ onClose, restoreFocus }: QuickLookupModalProps) {
   const [submittedKeyword, setSubmittedKeyword] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const bookingTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const {
     register,
@@ -64,18 +69,21 @@ export function QuickLookupModal({ onClose }: QuickLookupModalProps) {
   const { data, isLoading, isFetching, isError, error, refetch } =
     useQuickLookup(submittedKeyword, pageNumber);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      if (selectedBookingId) {
-        setSelectedBookingId(null);
-        return;
-      }
-      onClose();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedBookingId, onClose]);
+  const restoreLookupFocus = useCallback(() => {
+    const trigger = bookingTriggerRef.current;
+    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    if (!panelRef.current?.contains(document.activeElement)) {
+      panelRef.current?.querySelector<HTMLElement>(KEYWORD_FIELD)?.focus({ preventScroll: true });
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    // A focused submit or result button can disappear or become disabled during a lookup.
+    const focused = document.activeElement;
+    if (!selectedBookingId && (focused === document.body || focused?.matches(":disabled"))) {
+      panelRef.current?.querySelector<HTMLElement>(KEYWORD_FIELD)?.focus({ preventScroll: true });
+    }
+  }, [data, isError, isFetching, selectedBookingId, submittedKeyword]);
 
   const isEmpty =
     data !== undefined &&
@@ -93,18 +101,16 @@ export function QuickLookupModal({ onClose }: QuickLookupModalProps) {
 
   return (
     <>
-      <div
-        className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-ink/40 p-4 backdrop-blur-xs"
-        onClick={(event) => {
-          if (event.target === event.currentTarget && !selectedBookingId) {
-            onClose();
-          }
-        }}
+      <ModalDialog
+        titleId="quick-lookup-title"
+        initialFocus={KEYWORD_FIELD}
+        restoreFocus={restoreFocus}
+        lockScroll
+        onClose={onClose}
+        className="items-center justify-center overflow-y-auto bg-ink/40 p-4 backdrop-blur-xs"
       >
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="quick-lookup-title"
+          ref={panelRef}
           className="my-auto flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-[12px] border border-line bg-white shadow-xl"
         >
           <div className="flex items-center justify-between border-b border-line px-6 py-4">
@@ -201,18 +207,22 @@ export function QuickLookupModal({ onClose }: QuickLookupModalProps) {
               <div className="border-t border-line pt-5">
                 <QuickLookupResults
                   result={data}
-                  onSelectBooking={setSelectedBookingId}
+                  onSelectBooking={(bookingId, trigger) => {
+                    bookingTriggerRef.current = trigger;
+                    setSelectedBookingId(bookingId);
+                  }}
                   onPageChange={setPageNumber}
                 />
               </div>
             )}
           </div>
         </div>
-      </div>
+      </ModalDialog>
 
       {selectedBookingId && (
         <BookingDetailModal
           bookingId={selectedBookingId}
+          restoreNestedFocus={restoreLookupFocus}
           onClose={() => setSelectedBookingId(null)}
         />
       )}

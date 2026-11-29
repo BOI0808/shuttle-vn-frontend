@@ -155,6 +155,14 @@
 }
 
 @layer components {
+  @media (min-width: 1024px) {
+    .admin-shell .admin-frame {
+      margin: var(--admin-shell-inset) var(--admin-shell-inset) var(--admin-shell-inset) 2px;
+      border: var(--admin-border-width) solid var(--admin-line);
+      border-radius: var(--admin-radius-frame);
+    }
+  }
+
   /* Court slot states */
   .slot-available {
     @apply bg-white border border-line cursor-pointer transition-colors duration-150 ease-out;

@@ -97,6 +97,31 @@ Baseline tại `c681f7a` có ba tài liệu review chưa được Git theo dõi.
 
 Phase 1 chuẩn bị token và điểm kế thừa cho Phase 2. Shell hiện tại vẫn dùng các lớp hiển thị cũ. Trình duyệt đã kiểm CSS và trang đăng nhập; giao diện admin đã xác thực, toggle 270/76 px và bố cục dữ liệu thật của cột 434 px sẽ được kiểm khi các phần đó được triển khai.
 
+## Kiểm chứng Phase 2
+
+Playwright MCP 1.65.0 đã đối chiếu Kindstep và ShuttleVN sau khi đăng nhập Admin thật tại 1920×940, 1440×900, 1280×800, 1023/1024×800, 768×1024, 390×844 và 320×844. Rail desktop đo 270/76 px, frame bo 24 px, header sticky cao 64 px, gutter 16/24 px và không có cuộn ngang trên Dashboard. Tra cứu cao 44 px so với pill 40 px của Kindstep. Drawer rộng 290 px tại 390 px. Ảnh chụp từ bản production cục bộ, đã che email tài khoản. [Desktop mở](phase-2-screenshots/desktop-expanded.png) · [Desktop thu gọn](phase-2-screenshots/desktop-collapsed.png) · [Drawer mobile](phase-2-screenshots/mobile-drawer.png)
+
+13/13 ca Playwright trong phiên Admin đạt. Các ca kiểm gồm 10 link Admin, active route, tooltip khi hover/focus, skip link, focus indicator, popover tài khoản, focus trap và focus return của drawer, khóa cuộn, chuyển 1023/1024 px, reduced motion, mục tiêu chạm 44 px, Ctrl/Cmd+K, Tra cứu đóng khi đổi route, truy cập Hồ sơ cá nhân và Đăng xuất. Tra cứu qua API thật trả 200; Đăng xuất trả 204. Cả năm URL yêu cầu mở được bằng Admin và chuyển về `/courts` khi chưa đăng nhập. `/login` giữ nền hiện có.
+
+Fixture độc lập xác nhận bốn link Employee; quyền và `RoleGuard` trong phiên Employee thật chưa được kiểm. Impeccable detector báo 0 phát hiện trên bốn file shell. Review trực quan theo Operate ghi nhận tên trang và Tra cứu dễ định vị; rail thu gọn giữ diện tích nội dung và dùng tooltip để duy trì khả năng nhận biết. Type-check, 17/17 kiểm tra lỗi API và production build đã đạt. Lỗi `next lint` trùng baseline.
+
+## Kết quả Phase 2.1 · Targeted Remediation
+
+**29/11/2026. Đề xuất nghiệm thu Application Shell của Phase 2.** Playwright MCP 0.0.86 chạy Chromium trên bản production cục bộ với phiên Admin xác thực và API thật. Đạt **23/23** ca, gồm 13 ca hồi quy theo danh sách Phase 2, 9 ca P1 trên desktop mở 1440×900, desktop thu gọn 1440×900 và mobile 390×844, cùng 1 ca P3. [Bộ kiểm thử Playwright](../../../scripts/check-admin-shell.playwright.cjs)
+
+| Hạng mục | Kết quả |
+| --- | --- |
+| P1 trước sửa | Independent Critique ghi nhận Shift+Tab từ ô từ khóa về nút Đóng, lần tiếp theo về nút Tra cứu ở header rồi đi tiếp vào sidebar. `role="dialog"` và `aria-modal` chỉ khai báo ngữ nghĩa. Lớp phủ thiếu cơ chế cô lập focus nền và quay vòng Tab. Hai modal còn dùng listener Escape riêng trên `window`. |
+| P1 sau sửa | `ModalDialog` dùng `<dialog>.showModal()` để cô lập nền và xếp lớp theo trình duyệt. Vòng Tab cập nhật theo DOM, bỏ qua control ẩn hoặc disabled. Nút và Ctrl/Cmd+K đưa focus vào ô từ khóa. Escape, nút Đóng, backdrop và đổi route trả focus về phần tử mở hoặc nút Tra cứu khi phần tử đó đã ẩn hay biến mất. Khi kết quả đổi làm mất focus, focus quay về ô từ khóa. |
+| Dialog lồng | Cả ba cấu hình đạt kiểm tra thứ tự hiển thị, vòng Tab của lớp trên cùng, nút Đóng, backdrop, Escape từng lớp và trả focus về đúng nút Chi tiết rồi về shell. Keyword, thứ tự kết quả, phân trang và khóa cuộn được giữ khi đóng chi tiết. Đổi route khi hai lớp đang mở khôi phục focus và trạng thái cuộn. API Tra cứu và Chi tiết đều trả 200. |
+| Dữ liệu phân trang | API kiểm thử có 12 đơn, dưới kích thước trang 20. Phiên thật xác nhận trạng thái trang 1 và bỏ qua các nút phân trang disabled. Rà soát độc lập bằng Chromium với các component thật và fixture nhiều trang xác nhận giữ trang 2, từ khóa, kết quả và focus nút chi tiết. |
+| P3 | Trước sửa, hover và pressed có cùng giá trị màu. Sau sửa, link điều hướng và nút Tra cứu dùng `--color-brand-subtle` và `--color-brand-active` khi nhấn. Avatar thu gọn dùng lại tooltip của sidebar, hiển thị khi hover/focus và đóng bằng Escape. Ca P3 trên phiên Admin đạt. |
+| Employee RBAC | **Not Verified.** Phiên kiểm thử được cung cấp là Admin. Chênh lệch menu Employee và `RoleGuard` ở `/manage-courts` chờ xác minh yêu cầu nghiệp vụ riêng. |
+| Kiểm tra kỹ thuật | `npm run type-check` đạt. `npm run check:api-error` đạt 17/17. `npm run build` đạt, sinh 22/22 trang. `npm run lint` còn lỗi baseline `Invalid project directory provided` từ `next lint`. |
+| Impeccable audit | Detector báo 0 phát hiện trên sáu file UI đã sửa. Kiểm tra render ở 320, 390, 1024 và 1440 px xác nhận panel nằm trong viewport, trang không tràn ngang và khóa cuộn hoạt động. Màu tiêu đề Tra cứu trên panel trắng đo 13,55:1. Nút Đóng hiện có đo 32 px ở 320 px và 36 px ở các viewport còn lại, dưới mục tiêu 44 px, nằm ngoài hai finding P3 của đợt này. |
+
+Điểm thay đổi chính gồm vòng đời dialog dùng chung, phục hồi focus tại header và callback mở chi tiết từ dòng kết quả. `BookingDetailModal` dùng dialog gốc khi mở từ Tra cứu. Các caller hiện có tiếp tục dùng luồng mặc định. [ModalDialog](../../../src/components/ui/ModalDialog.tsx) · [QuickLookupModal](../../../src/components/booking/QuickLookupModal.tsx) · [QuickLookupResults](../../../src/components/booking/QuickLookupResults.tsx) · [BookingDetailModal](../../../src/components/booking/BookingDetailModal.tsx) · [AdminHeader](../../../src/components/layout/AdminHeader.tsx) · [AdminSidebar](../../../src/components/layout/AdminSidebar.tsx)
+
 ## Kiểm thử hồi quy cho các phase tiếp theo
 
 | Luồng | Kiểm tra và kết quả kỳ vọng |
@@ -127,4 +152,4 @@ Ghi lại ảnh trước/sau và kích thước đã kiểm trên trình duyệt
 
 ### Phạm vi được phép triển khai
 
-Phương án visual, bố cục hai panel với điều kiện kiểm chứng trình duyệt, và rail desktop thu gọn đã được người dùng duyệt. Đợt triển khai hiện tại dừng sau Phase 1 để review. Độ vừa vặn với dữ liệu tiếng Việt thật, focus/stacking của overlay và ảnh hưởng từ giao diện shell mới thuộc kiểm thử của các phase sau.
+Phase 2.1 dừng tại bước review Application Shell. Bố cục hai panel và nội dung Dashboard thuộc Phase 3, chờ phê duyệt riêng.

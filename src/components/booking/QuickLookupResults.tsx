@@ -22,7 +22,7 @@ const HEADERS = [
 
 interface QuickLookupResultsProps {
   result: QuickLookupResult;
-  onSelectBooking: (bookingId: string) => void;
+  onSelectBooking: (bookingId: string, trigger: HTMLButtonElement) => void;
   onPageChange: (pageNumber: number) => void;
 }
 
@@ -144,7 +144,7 @@ export function QuickLookupResults({
                           size="sm"
                           aria-label={`Xem chi tiết đơn ${booking.bookingCode}`}
                           className="whitespace-nowrap"
-                          onClick={() => onSelectBooking(booking.bookingId)}
+                          onClick={(event) => onSelectBooking(booking.bookingId, event.currentTarget)}
                         >
                           Chi tiết
                         </Button>

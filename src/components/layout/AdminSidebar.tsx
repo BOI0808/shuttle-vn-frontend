@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
@@ -51,63 +52,120 @@ const NAV_GROUPS: readonly NavGroup[] = [
   },
 ];
 
-interface AdminSidebarProps {
-  isOpen?: boolean;
-  onClose?: () => void;
+export function getAdminPageLabel(pathname: string): string {
+  return NAV_GROUPS.flatMap((group) => group.links).find(
+    ({ href }) => pathname === href || pathname.startsWith(`${href}/`)
+  )?.label ?? "Không gian quản trị";
 }
 
-export function AdminSidebar({ isOpen = false, onClose }: AdminSidebarProps) {
+interface AdminSidebarProps {
+  isOpen: boolean;
+  isCollapsed: boolean;
+  onClose: () => void;
+  onToggleCollapse: () => void;
+}
+
+const iconButtonClass =
+  "inline-flex size-(--admin-control-min-size) shrink-0 items-center justify-center rounded-(--admin-radius-control) text-(--admin-ink-secondary) transition-colors hover:bg-(--admin-subtle) hover:text-(--admin-ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-brand-primary)";
+
+const accountActionClass =
+  "flex min-h-(--admin-control-min-size) w-full items-center gap-2.5 rounded-(--admin-radius-control) px-3 text-left text-[length:var(--admin-label-size)] leading-(--admin-label-leading) transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2";
+
+export function AdminSidebar({ isOpen, isCollapsed, onClose, onToggleCollapse }: AdminSidebarProps) {
   const pathname = usePathname();
   const user = useAuthStore((state) => state.user);
   const role = user?.role;
   const { logout, isLoggingOut } = useAuth();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const userMenuRef = useRef<HTMLDivElement>(null);
+  const [tooltip, setTooltip] = useState<{ label: string; left: number; top: number } | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
+  const accountTriggerRef = useRef<HTMLButtonElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
 
   const displayName = user?.fullName?.trim() || "ShuttleVN Admin";
   const initials = displayName.split(" ").pop()?.charAt(0).toUpperCase() ?? "S";
-  const subtitle =
-    user?.email || (role === "Employee" ? "Nhân viên" : "Quản trị viên");
+  const subtitle = user?.email || (role === "Employee" ? "Nhân viên" : "Quản trị viên");
+  const collapseLabel = isCollapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên";
+  const accountLabel = `Tùy chọn tài khoản · ${displayName}`;
+
+  useEffect(() => {
+    setUserMenuOpen(false);
+    setTooltip(null);
+  }, [pathname, isCollapsed, isOpen]);
+
+  useEffect(() => {
+    if (isOpen) closeButtonRef.current?.focus();
+  }, [isOpen]);
 
   useEffect(() => {
     if (!userMenuOpen) return;
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        userMenuRef.current &&
-        !userMenuRef.current.contains(event.target as Node)
-      ) {
+    const handleOutside = (event: PointerEvent) => {
+      if (!accountRef.current?.contains(event.target as Node)) {
         setUserMenuOpen(false);
       }
     };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setUserMenuOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
+    document.addEventListener("pointerdown", handleOutside);
+    return () => document.removeEventListener("pointerdown", handleOutside);
   }, [userMenuOpen]);
 
   useEffect(() => {
-    if (!isOpen || !onClose) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+    if (!tooltip) return;
+    const dismissTooltip = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setTooltip(null);
+    };
+    const dismissOnResize = () => setTooltip(null);
+    document.addEventListener("keydown", dismissTooltip);
+    window.addEventListener("resize", dismissOnResize);
+    return () => {
+      document.removeEventListener("keydown", dismissTooltip);
+      window.removeEventListener("resize", dismissOnResize);
+    };
+  }, [tooltip]);
+
+  function handleSidebarKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape") {
+      if (userMenuOpen) {
+        event.preventDefault();
+        event.stopPropagation();
+        setUserMenuOpen(false);
+        accountTriggerRef.current?.focus();
+      } else if (isOpen) {
+        event.preventDefault();
+        event.stopPropagation();
         onClose();
       }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+      return;
+    }
+    if (!isOpen || event.key !== "Tab") return;
+
+    const focusable = [...event.currentTarget.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)")]
+      .filter((element) => element.tabIndex >= 0 && element.getClientRects().length);
+    const edge = event.shiftKey ? focusable[0] : focusable.at(-1);
+    if (event.target === edge) {
+      event.preventDefault();
+      const next = event.shiftKey ? focusable.at(-1) : focusable[0];
+      next?.focus();
+    }
+  }
+
+  function showTooltip(element: HTMLElement, label: string) {
+    if (!isCollapsed || isOpen) return;
+    const rect = element.getBoundingClientRect();
+    setTooltip({ label, left: rect.right, top: rect.top + rect.height / 2 });
+  }
+
+  function handleTooltipPointerLeave(event: ReactPointerEvent<HTMLElement>) {
+    const next = event.relatedTarget;
+    const enteringTooltip = next instanceof Node && tooltipRef.current?.contains(next);
+    if (event.currentTarget !== document.activeElement && !enteringTooltip) {
+      setTooltip(null);
+    }
+  }
 
   const visibleGroups = NAV_GROUPS.map((group) => ({
     ...group,
-    links: group.links.filter(
-      (link) => role !== undefined && link.roles.includes(role)
-    ),
+    links: group.links.filter((link) => role !== undefined && link.roles.includes(role)),
   })).filter((group) => group.links.length > 0);
 
   return (
@@ -116,91 +174,103 @@ export function AdminSidebar({ isOpen = false, onClose }: AdminSidebarProps) {
         <div
           aria-hidden="true"
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-ink/40 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-40 bg-(--admin-ink)/40 lg:hidden"
         />
       )}
 
-      <aside
+      <div
+        id="admin-sidebar"
+        role={isOpen ? "dialog" : "complementary"}
+        aria-modal={isOpen || undefined}
         aria-label="Thanh điều hướng quản trị"
+        onKeyDown={handleSidebarKeyDown}
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex h-screen w-[240px] shrink-0 flex-col border-r border-line bg-surface-bg px-4 py-5",
-          "transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:z-auto lg:translate-x-0",
-          isOpen ? "translate-x-0" : "-translate-x-full"
+          "fixed inset-y-0 left-0 z-50 h-dvh w-[min(290px,100%)] shrink-0 flex-col bg-(--admin-canvas) px-5 pt-5 pb-4 text-(--admin-ink) lg:sticky lg:top-0 lg:self-start",
+          isOpen ? "flex shadow-(--admin-shadow-popover)" : "hidden lg:flex",
+          isCollapsed ? "lg:w-(--admin-sidebar-collapsed-width) lg:px-3" : "lg:w-(--admin-sidebar-width)"
         )}
       >
-        <div className="mb-5 flex items-center gap-3 px-2">
+        <div className={cn("mb-5 flex items-center justify-between gap-2 border-b border-(--admin-line) pb-4", isCollapsed && "lg:flex-col")}>
           <Link
             href={role === "Employee" ? "/schedule" : "/dashboard"}
             onClick={onClose}
-            className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-[8px]"
-            aria-label={
-              role === "Employee"
-                ? "ShuttleVN - Lịch sân"
-                : "ShuttleVN Admin - Bảng điều khiển"
-            }
+            className={cn("flex min-h-(--admin-control-min-size) min-w-0 items-center gap-2.5 rounded-(--admin-radius-control) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-brand-primary)", isCollapsed && "lg:w-(--admin-control-min-size) lg:justify-center")}
+            aria-label={role === "Employee" ? "ShuttleVN - Lịch sân" : "ShuttleVN Admin - Bảng điều khiển"}
           >
-            <span
-              className="material-symbols-outlined text-[28px] text-brand"
-              style={{ fontVariationSettings: "'FILL' 1" }}
-              aria-hidden="true"
-            >
-              sports_tennis
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-(--admin-radius-control) bg-(--color-brand-strong) text-white">
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">sports_tennis</span>
             </span>
-            <span className="font-display text-[18px] font-medium leading-[26px] text-ink">
+            <span className={cn("truncate font-display text-[18px] leading-6 font-semibold", isCollapsed && "lg:sr-only")}>
               ShuttleVN
             </span>
           </Link>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Đóng menu điều hướng"
+            className={cn(iconButtonClass, "lg:hidden")}
+          >
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label={collapseLabel}
+            title={collapseLabel}
+            aria-expanded={!isCollapsed}
+            aria-controls="admin-navigation"
+            className={cn(iconButtonClass, "hidden lg:inline-flex")}
+          >
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              {isCollapsed ? "left_panel_open" : "left_panel_close"}
+            </span>
+          </button>
         </div>
 
-        <div className="mb-4 flex items-center justify-between px-2">
-          {onClose && (
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Đóng menu điều hướng"
-              className="inline-flex size-[28px] items-center justify-center rounded-[6px] text-ink-muted hover:bg-surface-soft hover:text-ink lg:hidden"
-            >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                left_panel_close
-              </span>
-            </button>
-          )}
-        </div>
-
-        <nav aria-label="Điều hướng quản trị" className="flex-1 space-y-5 overflow-y-auto">
+        <nav
+          id="admin-navigation"
+          aria-label="Điều hướng quản trị"
+          onScroll={(event) => {
+            if (!tooltip) return;
+            const focusedLink = document.activeElement;
+            if (focusedLink instanceof HTMLAnchorElement && event.currentTarget.contains(focusedLink)) {
+              showTooltip(focusedLink, focusedLink.getAttribute("aria-label") ?? tooltip.label);
+            } else {
+              setTooltip(null);
+            }
+          }}
+          className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain"
+        >
           {visibleGroups.map((group) => (
             <div key={group.label}>
-              <p className="mb-2 px-2 font-sans text-[12px] font-semibold leading-[16px] text-ink-muted">
+              <p className={cn("mb-2 px-2 text-[length:var(--admin-caption-size)] leading-(--admin-metadata-leading) font-semibold text-(--admin-ink-muted)", isCollapsed && "lg:sr-only")}>
                 {group.label}
               </p>
               <div className="space-y-1">
                 {group.links.map((link) => {
-                  const isActive =
-                    pathname === link.href || pathname.startsWith(`${link.href}/`);
-
+                  const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
                   return (
                     <Link
                       key={link.href}
                       href={link.href}
+                      aria-label={link.label}
                       onClick={onClose}
+                      onFocus={(event) => showTooltip(event.currentTarget, link.label)}
+                      onBlur={() => setTooltip(null)}
+                      onPointerEnter={(event) => showTooltip(event.currentTarget, link.label)}
+                      onPointerLeave={handleTooltipPointerLeave}
                       aria-current={isActive ? "page" : undefined}
                       className={cn(
-                        "flex h-[44px] w-full items-center gap-3 rounded-[8px] px-3 font-sans text-[14px] font-semibold leading-[20px]",
-                        "transition-colors duration-150 ease-out active:scale-[0.98]",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+                        "flex min-h-(--admin-control-min-size) items-center gap-2.5 rounded-(--admin-radius-nav) border px-3 text-[length:var(--admin-label-size)] leading-(--admin-label-leading) transition-colors active:bg-(--color-brand-subtle) active:text-(--color-brand-active) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-brand-primary)",
+                        isCollapsed && "lg:justify-center lg:px-0",
                         isActive
-                          ? "bg-brand-soft text-brand-strong"
-                          : "bg-surface-bg text-ink-secondary hover:bg-surface-soft hover:text-ink"
+                          ? "border-(--admin-line) bg-(--admin-panel) font-semibold text-(--color-brand-strong) shadow-(--admin-shadow-card)"
+                          : "border-transparent text-(--admin-ink-secondary) hover:bg-(--admin-subtle) hover:text-(--admin-ink)"
                       )}
                     >
-                      <span
-                        className="material-symbols-outlined text-[20px]"
-                        style={{ fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0" }}
-                        aria-hidden="true"
-                      >
-                        {link.icon}
-                      </span>
-                      <span className="truncate">{link.label}</span>
+                      <span className="material-symbols-outlined shrink-0 text-[18px]" aria-hidden="true">{link.icon}</span>
+                      <span className={cn("truncate", isCollapsed && "lg:sr-only")}>{link.label}</span>
                     </Link>
                   );
                 })}
@@ -209,73 +279,100 @@ export function AdminSidebar({ isOpen = false, onClose }: AdminSidebarProps) {
           ))}
         </nav>
 
-        <div ref={userMenuRef} className="relative mt-4 border-t border-line pt-3">
+        {tooltip && (
+          <div
+            ref={tooltipRef}
+            aria-hidden="true"
+            onPointerLeave={() => setTooltip(null)}
+            style={{ left: tooltip.left, top: tooltip.top }}
+            className="fixed z-50 hidden -translate-y-1/2 pl-2 lg:block"
+          >
+            <div className="rounded-(--admin-radius-control) bg-(--admin-ink) px-2.5 py-1.5 text-[length:var(--admin-caption-size)] leading-(--admin-caption-leading) whitespace-nowrap text-white shadow-(--admin-shadow-card)">
+              {tooltip.label}
+            </div>
+          </div>
+        )}
+
+        <div
+          ref={accountRef}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setUserMenuOpen(false);
+          }}
+          className="relative mt-4"
+        >
+          <button
+            ref={accountTriggerRef}
+            type="button"
+            onClick={() => {
+              setTooltip(null);
+              setUserMenuOpen((open) => !open);
+            }}
+            onFocus={(event) => {
+              if (!userMenuOpen) showTooltip(event.currentTarget, accountLabel);
+            }}
+            onBlur={() => setTooltip(null)}
+            onPointerEnter={(event) => {
+              if (!userMenuOpen) showTooltip(event.currentTarget, accountLabel);
+            }}
+            onPointerLeave={handleTooltipPointerLeave}
+            aria-expanded={userMenuOpen}
+            aria-controls={userMenuOpen ? "admin-account-actions" : undefined}
+            aria-label={accountLabel}
+            className={cn(
+              "flex min-h-(--admin-control-min-size) w-full items-center gap-2.5 rounded-(--admin-radius-nav) border border-(--admin-line) bg-(--admin-panel) p-2.5 text-left shadow-(--admin-shadow-card) transition-colors hover:bg-(--admin-subtle) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-brand-primary)",
+              isCollapsed && "lg:justify-center lg:p-2"
+            )}
+          >
+            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--color-brand-subtle) text-sm font-semibold text-(--color-brand-strong)">
+              {initials}
+            </span>
+            <span className={cn("min-w-0 flex-1", isCollapsed && "lg:sr-only")}>
+              <span className="block truncate text-[length:var(--admin-label-size)] leading-(--admin-label-leading) font-semibold">{displayName}</span>
+              <span className="block truncate text-[length:var(--admin-caption-size)] leading-(--admin-metadata-leading) text-(--admin-ink-secondary)">{subtitle}</span>
+            </span>
+            <span className={cn("shrink-0 leading-none text-(--admin-ink-muted)", isCollapsed && "lg:hidden")} aria-hidden="true">
+              <span className="material-symbols-outlined text-[18px]">more_vert</span>
+            </span>
+          </button>
+
           {userMenuOpen && (
             <div
-              role="menu"
-              className="absolute bottom-full left-0 right-0 z-60 mb-2 rounded-[12px] border border-line bg-white p-1.5 shadow-md"
+              id="admin-account-actions"
+              className={cn(
+                "absolute inset-x-0 bottom-full z-40 mb-2 rounded-(--admin-radius-card) border border-(--admin-line) bg-(--admin-panel) p-1.5 shadow-(--admin-shadow-popover)",
+                isCollapsed && "lg:right-auto lg:bottom-0 lg:left-full lg:mb-0 lg:ml-2 lg:w-[230px]"
+              )}
             >
               <Link
                 href="/profile"
-                role="menuitem"
                 onClick={() => {
                   setUserMenuOpen(false);
-                  onClose?.();
+                  onClose();
                 }}
-                className="flex items-center gap-2.5 rounded-[8px] px-3 py-2.5 font-sans text-[14px] font-medium text-brand-strong transition-colors hover:bg-surface-bg"
+                className={cn(accountActionClass, "hover:bg-(--admin-subtle) focus-visible:outline-(--color-brand-primary)")}
               >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  person
-                </span>
+                <span className="material-symbols-outlined text-[18px] text-(--admin-ink-secondary)" aria-hidden="true">person</span>
                 Hồ sơ cá nhân
               </Link>
-              <div className="my-1 border-t border-line" />
+              <div className="my-1 border-t border-(--admin-line)" />
               <button
                 type="button"
-                role="menuitem"
                 disabled={isLoggingOut}
                 onClick={() => {
                   setUserMenuOpen(false);
+                  accountTriggerRef.current?.focus();
+                  onClose();
                   logout();
                 }}
-                className="flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2.5 font-sans text-[14px] font-medium text-status-danger transition-colors hover:bg-status-danger-soft disabled:opacity-50 cursor-pointer"
+                className={cn(accountActionClass, "text-(--color-status-danger) hover:bg-(--color-status-danger-bg) focus-visible:outline-(--color-status-danger) disabled:opacity-50")}
               >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  logout
-                </span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
                 {isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}
               </button>
             </div>
           )}
-
-          <button
-            type="button"
-            onClick={() => setUserMenuOpen((prev) => !prev)}
-            aria-expanded={userMenuOpen}
-            aria-haspopup="menu"
-            aria-label="Tùy chọn tài khoản"
-            className="flex w-full items-center gap-3 rounded-[8px] px-2 py-2 text-left transition-colors hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand cursor-pointer"
-          >
-            <div className="flex size-[36px] shrink-0 items-center justify-center rounded-full bg-brand font-sans text-[13px] font-semibold text-white">
-              {initials}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-sans text-[14px] font-semibold leading-[20px] text-ink">
-                {displayName}
-              </p>
-              <p className="truncate font-sans text-[12px] font-normal leading-[16px] text-ink-secondary">
-                {subtitle}
-              </p>
-            </div>
-            <span
-              className="material-symbols-outlined shrink-0 text-[20px] text-ink-muted"
-              aria-hidden="true"
-            >
-              more_horiz
-            </span>
-          </button>
         </div>
-      </aside>
+      </div>
     </>
   );
 }

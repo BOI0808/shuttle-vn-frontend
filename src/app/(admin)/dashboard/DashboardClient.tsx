@@ -27,9 +27,9 @@ function DashboardSkeleton() {
   return (
     <div className="flex flex-col gap-6" aria-busy="true">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-2">
+        <div className="max-w-full space-y-2">
           <div className="h-[32px] w-48 animate-pulse rounded-[4px] bg-line" />
-          <div className="h-[20px] w-80 animate-pulse rounded-[4px] bg-line" />
+          <div className="h-[20px] w-80 max-w-full animate-pulse rounded-[4px] bg-line" />
         </div>
         <div className="h-[44px] w-full animate-pulse rounded-[8px] bg-white border border-line sm:w-[272px]" />
       </div>
