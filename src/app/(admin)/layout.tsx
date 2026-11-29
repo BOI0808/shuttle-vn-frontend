@@ -29,7 +29,7 @@ export default function AdminLayout({
 
   if (isLoading || !user || user.role === "Customer") return null;
   return (
-    <div className="min-h-screen bg-surface-bg flex">
+    <div className="admin-shell min-h-screen bg-surface-bg flex">
       <AdminSidebar
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}

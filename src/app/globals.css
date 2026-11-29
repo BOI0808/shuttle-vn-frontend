@@ -58,6 +58,66 @@
     --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.12);
   }
 
+  .admin-shell {
+    /* Neutral surfaces and text for the admin shell and dashboard. */
+    --admin-canvas: #f7f8f7;
+    --admin-panel: var(--color-surface-card);
+    --admin-subtle: #f0f2f1;
+    --admin-ink: #181c1a;
+    --admin-ink-secondary: #505a54;
+    --admin-ink-muted: #5f6b64;
+    --admin-line: #dde3df;
+    --admin-control-line: #7c8981;
+
+    --admin-font-sans: var(--font-inter), system-ui, sans-serif;
+    --admin-font-display: var(--font-display), var(--admin-font-sans);
+    --admin-page-title-size: 1.5rem;
+    --admin-page-title-leading: 2.25rem;
+    --admin-kpi-size: 1.875rem;
+    --admin-kpi-leading: 2.25rem;
+    --admin-panel-title-size: 1rem;
+    --admin-panel-title-leading: 1.25rem;
+    --admin-body-size: 1rem;
+    --admin-body-leading: 1.5rem;
+    --admin-label-size: 0.875rem;
+    --admin-label-leading: 1.25rem;
+    --admin-caption-size: 0.75rem;
+    --admin-caption-leading: 1rem;
+    --admin-metadata-leading: 1.125rem;
+
+    --admin-gutter: 16px;
+    --admin-panel-padding: 16px;
+    --admin-panel-gap: 14px;
+    --admin-shell-inset: 10px;
+    --admin-sidebar-width: 270px;
+    --admin-sidebar-collapsed-width: 76px;
+    --admin-header-height: 64px;
+    --admin-court-usage-width: 434px;
+    --admin-kpi-min-height: 128px;
+    --admin-control-min-size: 44px;
+
+    --admin-border-width: 1px;
+    --admin-radius-control: 8px;
+    --admin-radius-nav: 10px;
+    --admin-radius-card: 12px;
+    --admin-radius-frame: 24px;
+    --admin-shadow-card: 0 1px 2px rgb(24 28 26 / 0.05);
+    --admin-shadow-popover: 0 8px 24px rgb(24 28 26 / 0.12);
+  }
+
+  @media (min-width: 480px) {
+    .admin-shell {
+      --admin-panel-padding: 20px;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .admin-shell {
+      --admin-gutter: 24px;
+      --admin-page-title-size: 1.875rem;
+    }
+  }
+
   body {
     background-color: var(--color-surface-bg);
     color: var(--color-text-ink);
