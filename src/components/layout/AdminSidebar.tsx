@@ -53,6 +53,9 @@ const NAV_GROUPS: readonly NavGroup[] = [
 ];
 
 export function getAdminPageLabel(pathname: string): string {
+  if (pathname === "/account" || pathname.startsWith("/account/")) {
+    return "Hồ sơ cá nhân";
+  }
   return NAV_GROUPS.flatMap((group) => group.links).find(
     ({ href }) => pathname === href || pathname.startsWith(`${href}/`)
   )?.label ?? "Không gian quản trị";
@@ -351,7 +354,7 @@ export function AdminSidebar({ isOpen, isCollapsed, onClose, onToggleCollapse }:
             )}
           >
             <Link
-              href="/profile"
+              href="/account"
               onClick={() => {
                 setUserMenuOpen(false);
                 onClose();

@@ -6,8 +6,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
-import { authService } from "@/services";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Label } from "@/components/ui/Label";
+import { authService } from "@/services";
 import { getErrorMessage } from "@/utils";
 
 const schema = z
@@ -64,34 +66,28 @@ export function ChangePasswordForm() {
   const onSubmit = (data: FormData) => changePasswordMutation.mutate(data);
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-6">
-      <div className="mb-[22px]">
-        <h2 className="text-[15px] font-bold text-gray-900 mb-0.5">
+    <div className="rounded-[12px] border border-line bg-white p-6 shadow-xs">
+      <div className="mb-5">
+        <h2 className="font-display text-[18px] font-medium leading-[26px] text-ink">
           Đổi mật khẩu
         </h2>
-        <p className="text-xs text-gray-500">
+        <p className="mt-0.5 font-sans text-[12px] leading-[16px] text-ink-secondary">
           Nên dùng mật khẩu mạnh, ít nhất 8 ký tự
         </p>
       </div>
 
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col gap-[18px]"
+        className="flex flex-col gap-4"
       >
-        {/* Mật khẩu hiện tại */}
         <div>
-          <label
-            htmlFor="oldPassword"
-            className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-gray-500 mb-1.5 font-mono"
-          >
-            Mật khẩu hiện tại
-          </label>
+          <Label htmlFor="oldPassword">Mật khẩu hiện tại</Label>
           <Input
             id="oldPassword"
             type="password"
             placeholder="Nhập mật khẩu hiện tại"
             icon={
-              <span className="material-symbols-outlined text-[17px]">
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 lock
               </span>
             }
@@ -100,20 +96,14 @@ export function ChangePasswordForm() {
           />
         </div>
 
-        {/* Mật khẩu mới */}
         <div>
-          <label
-            htmlFor="newPassword"
-            className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-gray-500 mb-1.5 font-mono"
-          >
-            Mật khẩu mới
-          </label>
+          <Label htmlFor="newPassword">Mật khẩu mới</Label>
           <Input
             id="newPassword"
             type="password"
             placeholder="Ít nhất 8 ký tự"
             icon={
-              <span className="material-symbols-outlined text-[17px]">
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 lock_reset
               </span>
             }
@@ -121,7 +111,7 @@ export function ChangePasswordForm() {
             {...register("newPassword")}
           />
           <div className="mt-2">
-            <div className="flex gap-1 mb-1">
+            <div className="mb-1 flex gap-1">
               {[0, 1, 2, 3].map((i) => (
                 <div
                   key={i}
@@ -134,7 +124,7 @@ export function ChangePasswordForm() {
               ))}
             </div>
             <p
-              className="font-mono text-[11px] m-0"
+              className="font-sans text-[12px] font-medium"
               style={{
                 color: newPassword ? STRENGTH_COLORS[strength - 1] : "#9ca3af",
               }}
@@ -144,20 +134,14 @@ export function ChangePasswordForm() {
           </div>
         </div>
 
-        {/* Xác nhận mật khẩu */}
         <div>
-          <label
-            htmlFor="confirmPassword"
-            className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-gray-500 mb-1.5 font-mono"
-          >
-            Xác nhận mật khẩu mới
-          </label>
+          <Label htmlFor="confirmPassword">Xác nhận mật khẩu mới</Label>
           <Input
             id="confirmPassword"
             type="password"
             placeholder="Nhập lại mật khẩu mới"
             icon={
-              <span className="material-symbols-outlined text-[17px]">
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 lock_reset
               </span>
             }
@@ -166,19 +150,17 @@ export function ChangePasswordForm() {
           />
         </div>
 
-        <div className="pt-1">
-          <button
+        <div className="pt-2">
+          <Button
             type="submit"
-            disabled={changePasswordMutation.isPending}
-            className="inline-flex items-center gap-1.5 bg-emerald-500 text-white rounded-[7px] px-5 py-[10px] text-[13px] font-mono font-medium tracking-[0.04em] transition-colors duration-150 hover:bg-emerald-600"
+            variant="primary"
+            icon="lock_reset"
+            loading={changePasswordMutation.isPending}
           >
-            <span className="material-symbols-outlined text-[16px]">
-              lock_reset
-            </span>
             {changePasswordMutation.isPending
               ? "Đang cập nhật..."
               : "Cập nhật mật khẩu"}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

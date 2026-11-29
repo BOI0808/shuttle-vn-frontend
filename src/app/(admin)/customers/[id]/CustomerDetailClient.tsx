@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
-
 import { CustomerProfileForm } from "@/components/admin/CustomerProfileForm";
 import { CustomerBookingsCard } from "@/components/admin/CustomerBookingsCard";
 import { CustomerAccountCard } from "@/components/admin/CustomerAccountCard";
+import { BackLink } from "@/components/ui/BackLink";
 import { Button } from "@/components/ui/Button";
 import { useCustomer } from "@/hooks";
 import { getErrorMessage } from "@/utils";
@@ -105,12 +104,7 @@ export default function CustomerDetailClient({
           </p>
         </div>
 
-        <Link
-          href="/customers"
-          className="inline-flex h-[44px] items-center justify-center gap-2 rounded-[8px] border border-line-strong bg-white px-4 py-3 font-sans text-[14px] font-semibold leading-[20px] text-ink-secondary transition-colors duration-150 ease-out hover:border-ink-muted hover:bg-surface-bg hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-        >
-          Về danh sách
-        </Link>
+        <BackLink href="/customers">Về danh sách</BackLink>
       </div>
 
       {isLoading ? (
@@ -142,12 +136,7 @@ export default function CustomerDetailClient({
                 Thử lại
               </Button>
             )}
-            <Link
-              href="/customers"
-              className="inline-flex h-[44px] items-center justify-center rounded-[8px] border border-line-strong bg-white px-4 py-3 font-sans text-[14px] font-semibold leading-[20px] text-ink-secondary transition-colors hover:bg-surface-bg hover:text-ink"
-            >
-              Về danh sách
-            </Link>
+            <BackLink href="/customers">Về danh sách</BackLink>
           </div>
         </div>
       ) : (
