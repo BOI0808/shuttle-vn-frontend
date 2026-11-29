@@ -136,11 +136,13 @@ export function CustomerNav() {
         <div className="fixed inset-0 top-[64px] z-40 md:hidden">
           <div
             aria-hidden="true"
+            data-ui-motion="backdrop"
             onClick={() => setMenuOpen(false)}
             className="fixed inset-0 top-[64px] bg-ink/40 backdrop-blur-xs"
           />
           <nav
             aria-label="Menu di động"
+            data-ui-motion="drawer-top"
             className="relative z-10 border-b border-line bg-white px-4 py-4 shadow-xl"
           >
             <div className="space-y-1">

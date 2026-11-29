@@ -60,6 +60,7 @@ export function ChatPanel({
 
   return (
     <div
+      data-ui-motion="chat-panel"
       onKeyDown={handleKeyDown}
       className="fixed bottom-32 right-6 z-[60] flex h-[520px] max-h-[80vh] w-[380px] max-w-[90vw] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl"
     >

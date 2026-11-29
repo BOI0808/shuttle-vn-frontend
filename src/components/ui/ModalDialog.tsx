@@ -71,6 +71,7 @@ export function ModalDialog({
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
+      data-ui-motion="lookup-dialog"
       className={`fixed inset-0 m-0 h-full max-h-none w-full max-w-none text-inherit open:flex backdrop:bg-transparent ${className}`}
       onKeyDown={wrapFocus}
       onCancel={(event) => {

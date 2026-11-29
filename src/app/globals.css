@@ -231,11 +231,122 @@ input::-ms-clear {
   background: #066649;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+dialog:modal {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+dialog:modal::backdrop {
+  background-color: color-mix(in oklab, var(--color-text-ink) 40%, transparent);
+  backdrop-filter: blur(var(--blur-xs, 4px));
+}
+
+  dialog[data-dialog-state="entering"]:modal::backdrop {
+    opacity: 0;
+  }
+
+  dialog[data-dialog-state="entered"]:modal::backdrop {
+    opacity: 1;
+    transition: opacity 360ms cubic-bezier(0.33, 1, 0.68, 1);
+  }
+
+  dialog[data-dialog-state="entering"]:modal > :first-child {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.97);
+    will-change: transform, opacity;
+  }
+
+  dialog[data-dialog-state="entered"]:modal > :first-child {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    will-change: transform, opacity;
+    transition: opacity 460ms cubic-bezier(0.33, 1, 0.68, 1),
+      transform 500ms cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  dialog:not([data-dialog-state], [data-ui-motion="lookup-dialog"]):modal::backdrop,
+  .fixed.inset-0:has(> [role="dialog"][aria-modal="true"]:not(#admin-sidebar)),
+  [data-ui-motion="backdrop"] {
+    animation: ui-fade-in 360ms cubic-bezier(0.33, 1, 0.68, 1) backwards;
+  }
+
+  :is(dialog:not([data-dialog-state], [data-ui-motion="lookup-dialog"]):modal > :first-child, [role="dialog"][aria-modal="true"]:not(#admin-sidebar)) {
+    animation: ui-dialog-in 500ms cubic-bezier(0.25, 1, 0.5, 1) backwards;
+    will-change: transform, opacity;
+  }
+
+  [data-ui-motion="popover"],
+  [data-admin-motion="calendar"] {
+    --ui-popover-offset: -8px;
+    animation: ui-popover-in 340ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    transform-origin: top center;
+  }
+
+  [data-admin-motion="calendar"] {
+    --ui-popover-offset: -4px;
+    transform-origin: top left;
+  }
+
+  [data-admin-motion="calendar"][data-placement="top"] {
+    --ui-popover-offset: 4px;
+    transform-origin: bottom left;
+  }
+
+  [data-ui-motion="chat-panel"] {
+    animation: ui-chat-in 380ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    transform-origin: bottom right;
+    will-change: transform, opacity;
+  }
+
+  [data-ui-motion="drawer-top"] {
+    animation: ui-drawer-top-in 300ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+@keyframes ui-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ui-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ui-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--ui-popover-offset, -8px)) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ui-chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ui-drawer-top-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

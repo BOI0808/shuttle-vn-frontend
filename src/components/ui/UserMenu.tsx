@@ -57,7 +57,10 @@ export function UserMenu({
           {displayName}
         </span>
         <span
-          className="material-symbols-outlined text-[18px] text-white/80"
+          className={cn(
+            "material-symbols-outlined text-[18px] text-white/80 transition-transform duration-200",
+            menuOpen && "rotate-180"
+          )}
           aria-hidden="true"
         >
           keyboard_arrow_down
@@ -67,6 +70,7 @@ export function UserMenu({
       {menuOpen && (
         <div
           role="menu"
+          data-ui-motion="popover"
           className="absolute right-0 top-[calc(100%+8px)] z-60 min-w-[200px] rounded-[12px] border border-line bg-white p-1.5 shadow-md"
         >
           <MenuItem href="/profile" icon="person" onClick={() => setMenuOpen(false)} accent>

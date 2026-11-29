@@ -102,7 +102,7 @@ Các giá trị dùng chung đặt trong `.admin-shell`. Easing chuẩn là `cub
 | Card hành động | Lớp nền con 300 ms từ `opacity:0, scale(.95)` đến trạng thái đủ, easing tới. Nội dung con press `.97` trong 150 ms. Vùng click và bố cục giữ ổn định. |
 | Rail và drawer | Rail desktop 270↔76 px, 300 ms easing tới cho width và easing chuẩn cho padding. Drawer mobile từ `translateX(-100%)` về 0, 460 ms spring nội suy, ra 230 ms easing rời. Backdrop 260/180 ms. |
 | Popover | Tài khoản vào 350 ms từ `y:4px, scale(.92), opacity:0` với spring lấy mẫu. Thoát 120 ms, panel inert ngay. Lịch dùng chung spring 350 ms với offset ±4 px lấy từ vị trí của trigger. |
-| Dialog | Panel vào từ `y:-10px, scale(.96)` trong 350 ms easing tới và fade 500 ms spring. Backdrop native fade 260 ms `ease-out`. Điều khiển đóng, focus, Escape và khóa cuộn cập nhật theo thao tác hiện tại. |
+| Dialog Tra cứu | Panel vào từ `y:-10px, scale(.96)` trong 350 ms và fade 500 ms, cùng hướng giảm tốc theo spring lấy mẫu. Backdrop native fade 260 ms `ease-out`. CSS bắt đầu khi dialog mở. Điều khiển đóng, focus, Escape và khóa cuộn cập nhật theo thao tác hiện tại. |
 | Tải, dữ liệu và reduced motion | Giữ skeleton và spinner đang có. Khi giảm chuyển động, hiện ngay trạng thái cuối, bỏ spatial motion, fade và vòng lặp. Phản hồi màu, focus ring, trạng thái loading và disabled vẫn nhìn thấy. Refetch cập nhật dữ liệu trực tiếp, không khởi động lại tween của biểu đồ hoặc animation của hàng. |
 
 Chuyển động trang trí như stagger, nảy của nút khi hover và toàn trang fade không thuộc bộ quy tắc. Drawer và popover dùng transition để tiếp tục từ trạng thái đang hiển thị nếu thao tác đảo chiều. Nơi trình duyệt chưa hỗ trợ `interactivity: inert`, đóng tức thì để bảo toàn thao tác bàn phím.

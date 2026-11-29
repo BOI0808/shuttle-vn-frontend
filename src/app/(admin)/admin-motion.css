@@ -92,7 +92,6 @@
   backdrop-filter: blur(var(--blur-xs, 4px));
 }
 
-@media (prefers-reduced-motion: no-preference) {
   .admin-shell [data-ui-button]:not(:disabled, [aria-disabled="true"]):active {
     transform: scale(0.96);
   }
@@ -147,13 +146,23 @@
     transform-origin: bottom left;
   }
 
-  .admin-shell dialog:modal::backdrop {
-    animation: admin-fade-in 260ms ease-out backwards;
+  .admin-shell dialog[data-ui-motion="lookup-dialog"]:modal::backdrop {
+    animation: admin-fade-in 360ms cubic-bezier(0.33, 1, 0.68, 1) backwards;
   }
 
-  .admin-shell :is(dialog:modal > :first-child, [role="dialog"][aria-modal="true"]:not(#admin-sidebar)) {
-    animation: admin-fade-in 500ms var(--admin-motion-search-spring) backwards,
-      admin-dialog-in 350ms var(--admin-motion-arrive) backwards;
+  .admin-shell dialog[data-ui-motion="lookup-dialog"]:modal > :first-child {
+    animation: admin-fade-in 460ms cubic-bezier(0.33, 1, 0.68, 1) backwards,
+      admin-search-in 500ms cubic-bezier(0.25, 1, 0.5, 1) backwards;
+    will-change: transform, opacity;
+  }
+
+  .admin-shell .fixed.inset-0:has(> [role="dialog"][aria-modal="true"]:not(#admin-sidebar)) {
+    animation: admin-fade-in 360ms cubic-bezier(0.33, 1, 0.68, 1) backwards;
+  }
+
+  .admin-shell [role="dialog"][aria-modal="true"]:not(#admin-sidebar) {
+    animation: admin-dialog-in 500ms cubic-bezier(0.25, 1, 0.5, 1) backwards;
+    will-change: transform, opacity;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -228,22 +237,26 @@
       }
     }
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .admin-shell :where(.animate-pulse, .animate-spin) {
-    animation: none;
-  }
-}
 
 @keyframes admin-fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
+@keyframes admin-search-in {
+  from { transform: translateY(-28px) scale(0.97); }
+  to { transform: translateY(0) scale(1); }
+}
+
 @keyframes admin-dialog-in {
-  from { transform: translateY(-10px) scale(0.96); }
-  to { transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @keyframes admin-calendar-in {
