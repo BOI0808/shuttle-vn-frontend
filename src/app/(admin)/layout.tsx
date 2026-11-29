@@ -6,8 +6,6 @@ import { useAuthStore } from "@/stores/auth.store";
 import { AdminSidebar } from "@/components/layout/AdminSidebar";
 import { AdminHeader } from "@/components/layout/AdminHeader";
 
-import "./admin-motion.css";
-
 export default function AdminLayout({
   children,
 }: {

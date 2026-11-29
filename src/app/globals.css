@@ -351,3 +351,219 @@ dialog:modal::backdrop {
     transform: translateY(0);
   }
 }
+
+@keyframes admin-search-in {
+  from { transform: translateY(-28px) scale(0.97); }
+  to { transform: translateY(0) scale(1); }
+}
+
+/* Admin shell motion */
+.admin-shell {
+  --admin-motion-feedback: 150ms;
+  --admin-motion-action: 200ms;
+  --admin-motion-rail: 300ms;
+  --admin-motion-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --admin-motion-arrive: cubic-bezier(0.22, 1, 0.36, 1);
+  --admin-motion-leave: cubic-bezier(0.55, 0, 1, 0.45);
+  --admin-motion-account-spring: linear(0, 0.165 6%, 0.465 12%, 0.733 18%, 0.911 24%, 1.004 30%, 1.043 39%, 1.031 48%, 1.008 60%, 1);
+  --admin-motion-search-spring: linear(0, 0.064 4%, 0.204 8%, 0.45 14%, 0.663 20%, 0.856 28%, 0.971 38%, 1.011 55%, 1);
+  --admin-motion-drawer-spring: linear(0, 0.104 6%, 0.318 12%, 0.586 19%, 0.746 25%, 0.894 33%, 0.95 39%, 0.986 45%, 1.011 63%, 1);
+}
+
+.admin-shell :where(button, a[href], [role="button"], summary, tr) {
+  transition-property: background-color, border-color, color;
+  transition-duration: var(--admin-motion-feedback);
+  transition-timing-function: var(--admin-motion-standard);
+}
+
+.admin-shell :where(input:not([type="range"]), select, textarea) {
+  transition: background-color var(--admin-motion-feedback) var(--admin-motion-standard),
+    border-color var(--admin-motion-feedback) var(--admin-motion-standard),
+    box-shadow var(--admin-motion-feedback) var(--admin-motion-standard);
+}
+
+.admin-shell #quick-lookup-keyword {
+  transition: none;
+}
+
+.admin-shell [data-ui-button] {
+  scale: none;
+  transition-property: background-color, border-color, color, box-shadow, transform;
+  transition-duration: var(--admin-motion-action);
+}
+
+.admin-shell :where(#admin-navigation a, [data-admin-motion="tab"], button[aria-pressed]) {
+  transition-property: background-color, border-color, color, transform;
+  transition-duration: var(--admin-motion-feedback);
+}
+
+.admin-shell [data-ui-button][data-admin-motion="tab"] {
+  transition-duration: var(--admin-motion-feedback);
+}
+
+.admin-shell :where([data-admin-motion="search"], [data-admin-motion="account"]) {
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: var(--admin-motion-action);
+}
+
+.admin-shell :where([data-admin-motion="search"] > :first-child, #admin-navigation a > :first-child) {
+  transition: transform var(--admin-motion-rail) var(--admin-motion-arrive);
+}
+
+.admin-shell [data-admin-motion="card"] {
+  position: relative;
+  isolation: isolate;
+}
+
+.admin-shell [data-admin-motion="card"]::before {
+  position: absolute;
+  inset: 6px;
+  z-index: -1;
+  border-radius: var(--admin-radius-control);
+  background: var(--color-status-warning-bg);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  opacity: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.admin-shell [data-admin-motion="card"]:focus-visible::before {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .admin-shell [data-admin-motion="card"]:hover::before {
+    opacity: 1;
+  }
+}
+
+.admin-shell #admin-account-actions:not([data-open]),
+.admin-shell [data-admin-motion="drawer-backdrop"]:not([data-open]) {
+  display: none;
+}
+
+.admin-shell [data-ui-button]:not(:disabled, [aria-disabled="true"]):active {
+  transform: scale(0.96);
+}
+
+.admin-shell :where(#admin-navigation a:active, [data-admin-motion="account"]:active) {
+  transform: scale(0.98);
+}
+
+.admin-shell [data-admin-motion="search"]:active {
+  transform: scale(0.99);
+}
+
+.admin-shell :where([data-admin-motion="tab"], button[aria-pressed]):not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.admin-shell [data-admin-motion="card"]::before {
+  transform: scale(0.95);
+  transition: opacity var(--admin-motion-rail) var(--admin-motion-arrive),
+    transform var(--admin-motion-rail) var(--admin-motion-arrive);
+}
+
+.admin-shell [data-admin-motion="card"]:focus-visible::before {
+  transform: none;
+}
+
+.admin-shell [data-admin-motion="card"] > div {
+  transition: transform var(--admin-motion-feedback) var(--admin-motion-arrive);
+}
+
+.admin-shell [data-admin-motion="card"]:active > div {
+  transform: scale(0.97);
+}
+
+.admin-shell #admin-account-actions[data-open] {
+  transition: opacity 350ms var(--admin-motion-account-spring),
+    transform 350ms var(--admin-motion-account-spring);
+}
+
+.admin-shell #admin-account-actions {
+  transform-origin: bottom left;
+}
+
+.admin-shell dialog[data-ui-motion="lookup-dialog"]:modal::backdrop {
+  animation: ui-fade-in 360ms cubic-bezier(0.33, 1, 0.68, 1) backwards;
+}
+
+.admin-shell dialog[data-ui-motion="lookup-dialog"]:modal > :first-child {
+  animation: ui-fade-in 460ms cubic-bezier(0.33, 1, 0.68, 1) backwards,
+    admin-search-in 500ms cubic-bezier(0.25, 1, 0.5, 1) backwards;
+  will-change: transform, opacity;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .admin-shell #admin-navigation a:hover > :first-child {
+    transform: scale(1.1);
+  }
+
+  .admin-shell [data-admin-motion="search"]:hover > :first-child {
+    transform: rotate(-12deg) scale(1.1);
+  }
+
+  .admin-shell [data-admin-motion="card"]:hover::before {
+    transform: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .admin-shell #admin-sidebar {
+    transition: width var(--admin-motion-rail) var(--admin-motion-arrive),
+      padding var(--admin-motion-rail) var(--admin-motion-standard);
+  }
+}
+
+@media (width < 1024px) {
+  .admin-shell #admin-sidebar[aria-modal="true"] {
+    transition: transform 460ms var(--admin-motion-drawer-spring);
+  }
+
+  .admin-shell [data-admin-motion="drawer-backdrop"][data-open] {
+    transition: opacity 260ms ease-out;
+  }
+}
+
+@starting-style {
+  .admin-shell #admin-account-actions[data-open] {
+    opacity: 0;
+    transform: translateY(4px) scale(0.92);
+  }
+
+  @media (width < 1024px) {
+    .admin-shell #admin-sidebar[aria-modal="true"] {
+      transform: translateX(-100%);
+    }
+
+    .admin-shell [data-admin-motion="drawer-backdrop"][data-open] {
+      opacity: 0;
+    }
+  }
+}
+
+/* These surfaces may finish visually after close while immediately giving focus back. */
+@supports (interactivity: inert) {
+  .admin-shell #admin-account-actions:not([data-open]) {
+    opacity: 0;
+    transform: translateY(2px) scale(0.96);
+    interactivity: inert;
+    transition: opacity 120ms var(--admin-motion-leave),
+      transform 120ms var(--admin-motion-leave), display 120ms allow-discrete;
+  }
+
+  @media (width < 1024px) {
+    .admin-shell #admin-sidebar:not([aria-modal="true"]) {
+      transform: translateX(-100%);
+      interactivity: inert;
+      transition: transform 230ms var(--admin-motion-leave), display 230ms allow-discrete;
+    }
+
+    .admin-shell [data-admin-motion="drawer-backdrop"]:not([data-open]) {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--admin-motion-leave), display 180ms allow-discrete;
+    }
+  }
+}
