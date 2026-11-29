@@ -39,7 +39,7 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0..1&display=swap"
         />
       </head>
-      <body className="font-sans bg-surface-bg text-ink antialiased">
+      <body suppressHydrationWarning className="font-sans bg-surface-bg text-ink antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>

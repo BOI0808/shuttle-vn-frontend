@@ -331,26 +331,31 @@ export default function AllBookingsClient({
     setDraft((current) => ({ ...current, [key]: value }));
   };
 
-  const applyFilters = () => {
+  useEffect(() => {
     if (draft.fromDate !== "" && draft.toDate !== "" && draft.fromDate > draft.toDate) {
       setDateError("Từ ngày không được lớn hơn Đến ngày.");
       return;
     }
     setDateError(null);
-    const isSame =
-      draft.fromDate === applied.fromDate &&
-      draft.toDate === applied.toDate &&
-      draft.courtId === applied.courtId &&
-      draft.status === applied.status &&
-      draft.keyword.trim() === applied.keyword.trim() &&
-      pageNumber === 1;
-    const normalized: Filters = { ...draft, keyword: draft.keyword.trim() };
-    setApplied(normalized);
-    setPageNumber(1);
-    if (isSame) {
-      void refetch();
+
+    const isKeywordChanged = draft.keyword.trim() !== applied.keyword.trim();
+    const isOtherChanged =
+      draft.fromDate !== applied.fromDate ||
+      draft.toDate !== applied.toDate ||
+      draft.courtId !== applied.courtId ||
+      draft.status !== applied.status;
+
+    if (!isKeywordChanged && !isOtherChanged) {
+      return;
     }
-  };
+
+    const timer = setTimeout(() => {
+      setApplied({ ...draft, keyword: draft.keyword.trim() });
+      setPageNumber(1);
+    }, isKeywordChanged && !isOtherChanged ? SEARCH_DEBOUNCE_MS : 0);
+
+    return () => clearTimeout(timer);
+  }, [draft, applied]);
 
   const handleClearCustomer = () => {
     setCustomerId(undefined);
@@ -379,7 +384,6 @@ export default function AllBookingsClient({
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          applyFilters();
         }}
         className="rounded-[12px] border border-line bg-white p-5"
       >
@@ -447,7 +451,7 @@ export default function AllBookingsClient({
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-end gap-4">
+        <div className="mt-4 flex flex-wrap items-end gap-3">
           <div className="min-w-[240px] flex-1">
             <Label htmlFor="filter-keyword">Từ khóa</Label>
             <Input
@@ -468,18 +472,13 @@ export default function AllBookingsClient({
             />
           </div>
 
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleClearFilters}
-            >
-              Xóa lọc
-            </Button>
-            <Button type="submit" variant="primary">
-              Tìm kiếm
-            </Button>
-          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleClearFilters}
+          >
+            Xóa lọc
+          </Button>
         </div>
 
         {dateError && (

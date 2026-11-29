@@ -137,7 +137,8 @@ export function OperationsEmptyCard({
         {actionLabel && actionHref && (
           <Link
             href={actionHref}
-            className="mt-5 inline-flex h-[44px] items-center justify-center rounded-[8px] border border-line-strong bg-white px-4 py-3 font-sans text-[14px] font-semibold leading-[20px] text-ink-secondary transition-colors hover:border-ink-muted hover:bg-surface-bg hover:text-ink"
+            data-ui-button=""
+            className="mt-5 inline-flex h-[44px] items-center justify-center gap-2 rounded-[8px] border border-line-strong bg-white px-4 py-3 font-sans text-[14px] font-semibold leading-[20px] text-ink-secondary transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-ink-muted hover:bg-surface-bg hover:text-ink hover:shadow-[0_6px_14px_-4px_rgba(0,0,0,0.1),0_2px_4px_-1px_rgba(0,0,0,0.06)] active:translate-y-0 active:scale-[0.98] active:bg-surface-soft active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
           >
             {actionLabel}
           </Link>

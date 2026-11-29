@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/Button";
 import { CustomDatePicker } from "@/components/ui/CustomDatePicker";
+import { Select } from "@/components/ui/Select";
 import { useRescheduleBooking } from "@/hooks/useBooking";
 import { useCourts } from "@/hooks/useCourt";
 import { bookingService } from "@/services";
@@ -134,7 +135,7 @@ export function RescheduleBookingModal({ booking, isStaff = false, onClose }: Re
         {!eligible && <p role="alert" className="mt-3 text-sm text-red-700">Đơn không đủ điều kiện đổi lịch. Đơn đã thanh toán cần liên hệ nhân viên.</p>}
         <form className="mt-5 space-y-4" onSubmit={preview ? submit : getPreview}>
           <fieldset disabled={busy || !!preview || !eligible} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="space-y-1 text-sm sm:col-span-2"><span>Sân</span><select required value={courtId} onChange={(event) => setCourtId(Number(event.target.value))} className={fieldClass}>{courts.filter((court) => court.status === "Active").map((court) => <option key={court.courtId} value={court.courtId}>{court.name}</option>)}</select></label>
+            <label className="space-y-1 text-sm sm:col-span-2"><span>Sân</span><Select required value={String(courtId)} onChange={(event) => setCourtId(Number(event.target.value))} className="h-[38px] text-gray-900">{courts.filter((court) => court.status === "Active").map((court) => <option key={court.courtId} value={court.courtId}>{court.name}</option>)}</Select></label>
             <label className="space-y-1 text-sm sm:col-span-2"><span>Ngày chơi</span><CustomDatePicker className="relative" fullWidth value={date} onChange={setDate} disabled={busy || !!preview || !eligible} /></label>
             <label className="space-y-1 text-sm"><span>Giờ bắt đầu</span><input required type="time" step="1800" value={startTime} onChange={(event) => setStartTime(event.target.value)} className={fieldClass} /></label>
             <label className="space-y-1 text-sm"><span>Giờ kết thúc</span><input required type="time" step="1800" value={endTime} onChange={(event) => setEndTime(event.target.value)} className={fieldClass} /></label>
@@ -145,7 +146,7 @@ export function RescheduleBookingModal({ booking, isStaff = false, onClose }: Re
           {preview && <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm"><p>Tổng tiền cũ: {formatCurrency(booking.totalCost)}</p><p className="mt-2 font-semibold">Tổng tiền mới: {formatCurrency(preview.quote!.totalCost!)}</p>{preview.requiresRefund && <p className="mt-2 text-amber-800">Phải hoàn đủ {formatCurrency(booking.totalCost)} ngoài hệ thống. Hóa đơn thay thế chưa thanh toán; thu mới là thao tác riêng.</p>}</div>}
           {preview?.requiresRefund && isStaff && <fieldset disabled={busy || uncertain} className="space-y-3">
             <legend className="mb-2 font-medium">Chứng cứ hoàn tiền</legend>
-            <label className="block space-y-1 text-sm"><span>Phương thức hoàn</span><select value={refundMethod} onChange={(event) => setRefundMethod(event.target.value as PaymentMethod)} className={fieldClass}><option value="Cash">Tiền mặt</option><option value="Bank">Chuyển khoản</option></select></label>
+            <label className="block space-y-1 text-sm"><span>Phương thức hoàn</span><Select value={refundMethod} onChange={(event) => setRefundMethod(event.target.value as PaymentMethod)} className="h-[38px] text-gray-900"><option value="Cash">Tiền mặt</option><option value="Bank">Chuyển khoản</option></Select></label>
             <label className="block space-y-1 text-sm"><span>Thời điểm hoàn (giờ Việt Nam)</span><input required type="datetime-local" value={refundedAt} onChange={(event) => setRefundedAt(event.target.value)} className={fieldClass} /></label>
             <label className="block space-y-1 text-sm"><span>Lý do hoàn</span><input required value={refundReason} onChange={(event) => setRefundReason(event.target.value)} className={fieldClass} /></label>
             <label className="flex items-start gap-2 text-sm"><input required type="checkbox" checked={refundConfirmed} onChange={(event) => setRefundConfirmed(event.target.checked)} />Đã hoàn đủ tiền ngoài hệ thống; nếu lưu thất bại phải đối chiếu, không hoàn lần nữa.</label>

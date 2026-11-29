@@ -150,10 +150,13 @@ export default function DashboardClient() {
           </div>
           <Link
             href="/booking-requests"
-            className="inline-flex items-center gap-1.5 font-sans text-[14px] font-semibold leading-[20px] text-brand-strong hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-[4px]"
+            className="group inline-flex h-[34px] items-center gap-1.5 rounded-[8px] px-2.5 font-sans text-[14px] font-semibold leading-[20px] text-brand-strong transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-brand-soft hover:shadow-xs active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             Xem tất cả yêu cầu
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+            <span
+              className="material-symbols-outlined text-[20px] transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            >
               arrow_forward
             </span>
           </Link>

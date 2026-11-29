@@ -277,9 +277,10 @@ dialog:modal::backdrop {
 
   [data-ui-motion="popover"],
   [data-admin-motion="calendar"] {
-    --ui-popover-offset: -8px;
-    animation: ui-popover-in 340ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    --ui-popover-offset: -10px;
+    animation: ui-popover-in 360ms cubic-bezier(0.25, 1, 0.5, 1) backwards;
     transform-origin: top center;
+    will-change: transform, opacity;
   }
 
   [data-admin-motion="calendar"] {
