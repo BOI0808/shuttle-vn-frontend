@@ -331,6 +331,7 @@ export function CourtOperationsModal({
                 <button
                   key={value}
                   type="button"
+                  data-admin-motion="tab"
                   onClick={() => setDay(value)}
                   className={cn(
                     "flex h-[44px] min-w-[104px] items-center rounded-[8px] px-3 text-left font-sans text-[14px] font-semibold leading-[20px] transition-colors md:min-w-0",

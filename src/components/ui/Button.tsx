@@ -40,6 +40,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
+      data-ui-button=""
       disabled={disabled || loading}
       className={cn(
         "items-center justify-center gap-2 font-sans font-semibold",

@@ -87,6 +87,7 @@ export function AdminHeader({ menuTriggerRef, isMenuOpen, onMenuClick, onLookupO
         <button
           ref={lookupTriggerRef}
           type="button"
+          data-admin-motion="search"
           onClick={(event) => {
             lookupOpenerRef.current = event.currentTarget;
             setIsLookupOpen(true);

@@ -77,7 +77,7 @@ export function AdminSidebar({ isOpen, isCollapsed, onClose, onToggleCollapse }:
   const role = user?.role;
   const { logout, isLoggingOut } = useAuth();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [tooltip, setTooltip] = useState<{ label: string; left: number; top: number } | null>(null);
+  const [tooltip, setTooltip] = useState<{ label: string; left: number; top: number; owner: HTMLElement } | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
   const accountTriggerRef = useRef<HTMLButtonElement>(null);
@@ -152,7 +152,7 @@ export function AdminSidebar({ isOpen, isCollapsed, onClose, onToggleCollapse }:
   function showTooltip(element: HTMLElement, label: string) {
     if (!isCollapsed || isOpen) return;
     const rect = element.getBoundingClientRect();
-    setTooltip({ label, left: rect.right, top: rect.top + rect.height / 2 });
+    setTooltip({ label, left: rect.right, top: rect.top + rect.height / 2, owner: element });
   }
 
   function handleTooltipPointerLeave(event: ReactPointerEvent<HTMLElement>) {
@@ -170,13 +170,13 @@ export function AdminSidebar({ isOpen, isCollapsed, onClose, onToggleCollapse }:
 
   return (
     <>
-      {isOpen && (
-        <div
-          aria-hidden="true"
-          onClick={onClose}
-          className="fixed inset-0 z-40 bg-(--admin-ink)/40 lg:hidden"
-        />
-      )}
+      <div
+        aria-hidden="true"
+        data-admin-motion="drawer-backdrop"
+        data-open={isOpen || undefined}
+        onClick={onClose}
+        className="fixed inset-0 z-40 bg-(--admin-ink)/40 lg:hidden"
+      />
 
       <div
         id="admin-sidebar"
@@ -184,6 +184,11 @@ export function AdminSidebar({ isOpen, isCollapsed, onClose, onToggleCollapse }:
         aria-modal={isOpen || undefined}
         aria-label="Thanh điều hướng quản trị"
         onKeyDown={handleSidebarKeyDown}
+        onTransitionEnd={(event) => {
+          if (event.target === event.currentTarget && event.propertyName === "width" && tooltip) {
+            showTooltip(tooltip.owner, tooltip.label);
+          }
+        }}
         className={cn(
           "fixed inset-y-0 left-0 z-50 h-dvh w-[min(290px,100%)] shrink-0 flex-col bg-(--admin-canvas) px-5 pt-5 pb-4 text-(--admin-ink) lg:sticky lg:top-0 lg:self-start",
           isOpen ? "flex shadow-(--admin-shadow-popover)" : "hidden lg:flex",
@@ -303,6 +308,7 @@ export function AdminSidebar({ isOpen, isCollapsed, onClose, onToggleCollapse }:
           <button
             ref={accountTriggerRef}
             type="button"
+            data-admin-motion="account"
             onClick={() => {
               setTooltip(null);
               setUserMenuOpen((open) => !open);
@@ -335,42 +341,42 @@ export function AdminSidebar({ isOpen, isCollapsed, onClose, onToggleCollapse }:
             </span>
           </button>
 
-          {userMenuOpen && (
-            <div
-              id="admin-account-actions"
-              className={cn(
-                "absolute inset-x-0 bottom-full z-40 mb-2 rounded-(--admin-radius-card) border border-(--admin-line) bg-(--admin-panel) p-1.5 shadow-(--admin-shadow-popover)",
-                isCollapsed && "lg:right-auto lg:bottom-0 lg:left-full lg:mb-0 lg:ml-2 lg:w-[230px]"
-              )}
+          <div
+            id="admin-account-actions"
+            data-open={userMenuOpen || undefined}
+            aria-hidden={!userMenuOpen || undefined}
+            className={cn(
+              "absolute inset-x-0 bottom-full z-40 mb-2 rounded-(--admin-radius-card) border border-(--admin-line) bg-(--admin-panel) p-1.5 shadow-(--admin-shadow-popover)",
+              isCollapsed && "lg:right-auto lg:bottom-0 lg:left-full lg:mb-0 lg:ml-2 lg:w-[230px]"
+            )}
+          >
+            <Link
+              href="/profile"
+              onClick={() => {
+                setUserMenuOpen(false);
+                onClose();
+              }}
+              className={cn(accountActionClass, "hover:bg-(--admin-subtle) focus-visible:outline-(--color-brand-primary)")}
             >
-              <Link
-                href="/profile"
-                onClick={() => {
-                  setUserMenuOpen(false);
-                  onClose();
-                }}
-                className={cn(accountActionClass, "hover:bg-(--admin-subtle) focus-visible:outline-(--color-brand-primary)")}
-              >
-                <span className="material-symbols-outlined text-[18px] text-(--admin-ink-secondary)" aria-hidden="true">person</span>
-                Hồ sơ cá nhân
-              </Link>
-              <div className="my-1 border-t border-(--admin-line)" />
-              <button
-                type="button"
-                disabled={isLoggingOut}
-                onClick={() => {
-                  setUserMenuOpen(false);
-                  accountTriggerRef.current?.focus();
-                  onClose();
-                  logout();
-                }}
-                className={cn(accountActionClass, "text-(--color-status-danger) hover:bg-(--color-status-danger-bg) focus-visible:outline-(--color-status-danger) disabled:opacity-50")}
-              >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
-                {isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}
-              </button>
-            </div>
-          )}
+              <span className="material-symbols-outlined text-[18px] text-(--admin-ink-secondary)" aria-hidden="true">person</span>
+              Hồ sơ cá nhân
+            </Link>
+            <div className="my-1 border-t border-(--admin-line)" />
+            <button
+              type="button"
+              disabled={isLoggingOut}
+              onClick={() => {
+                setUserMenuOpen(false);
+                accountTriggerRef.current?.focus();
+                onClose();
+                logout();
+              }}
+              className={cn(accountActionClass, "text-(--color-status-danger) hover:bg-(--color-status-danger-bg) focus-visible:outline-(--color-status-danger) disabled:opacity-50")}
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+              {isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}
+            </button>
+          </div>
         </div>
       </div>
     </>

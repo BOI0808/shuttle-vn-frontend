@@ -2,7 +2,7 @@
 
 **ShuttleVN · Phương án đã duyệt · 29/11/2026**
 
-Kết quả mong muốn là quản trị viên nhận ra số đơn chờ, mở đúng đơn và đối chiếu tình hình trong ngày ngay từ dashboard. Nhân viên tiếp tục vào các trang được cấp quyền và tra cứu đơn qua cùng một shell. Người dùng đã phê duyệt phương án và cho phép thực hiện Phase 1. [Phân tích reference](REFERENCE_ANALYSIS.md) · [Design System đã duyệt](DESIGN_SYSTEM.md)
+Kết quả mong muốn là quản trị viên nhận ra số đơn chờ, mở đúng đơn và đối chiếu tình hình trong ngày ngay từ dashboard. Nhân viên tiếp tục vào các trang được cấp quyền và tra cứu đơn qua cùng một shell. Người dùng đã nghiệm thu Phase 2 và 2.1, duyệt bố cục và nội dung Dashboard hiện tại, đồng thời thay phạm vi Phase 3 bằng motion cho Admin/Employee theo Kindstep. [Phân tích reference](REFERENCE_ANALYSIS.md) · [Design System đã duyệt](DESIGN_SYSTEM.md)
 
 ## Hiện trạng từ repository
 
@@ -47,7 +47,9 @@ Kindstep có rail mở **270 px** và rail thu gọn **76 px**. Trong ShuttleVN,
 
 Người dùng đã duyệt rail **270/76 px** với nút chuyển trạng thái. Phase 2 dùng lại một cây navigation trong `AdminSidebar`, bộ lọc theo vai trò và active state hiện có. Mặc định mở 270 px, state desktop cục bộ và độc lập với drawer mobile. Mục icon-only có accessible name giữ nguyên nhãn và tooltip hoạt động khi hover hoặc focus. Kiểm focus sau toggle, menu tài khoản và cả hai phía của breakpoint desktop. Phase 1 cung cấp token 270/76 px.
 
-### Bố cục hai panel dashboard
+### Bố cục hai panel dashboard · đề xuất lịch sử
+
+Phase 3 tiếp tục dùng bố cục Dashboard đang chạy theo quyết định scope mới.
 
 | Viewport | Kindstep đo trực tiếp | Tỷ lệ 5:3 trên cùng phần ngang |
 | --- | --- | --- |
@@ -64,7 +66,7 @@ Phương án đã duyệt xếp dọc dưới 1280 px. Từ 1280 px, dùng cột
 | --- | --- |
 | **1. Design Foundation** | Ghi baseline, khai báo token, gắn `.admin-shell` vào wrapper hiện có và kiểm tra CSS. |
 | **2. Application Shell** | Áp dụng token cho khung, sidebar, header, drawer và tra cứu. Triển khai rail desktop 270/76 px đã duyệt. |
-| **3. Dashboard Content** | Áp dụng token cho đầu trang, KPI, hàng chờ, panel phân tích, bảng và các trạng thái hiện có. Kiểm điều kiện hiển thị của cột 434 px trên trình duyệt. |
+| **3. Reference-driven Motion & Micro-interactions** | Đo Kindstep trực tiếp, ánh xạ timing và easing, triển khai CSS trong `.admin-shell`, đối chiếu Chromium và chạy hồi quy. Áp dụng cho cả Admin và Employee dùng shell. |
 | **4. Quality Assurance** | Kiểm responsive, accessibility, ảnh trước/sau và hồi quy đầy đủ với dữ liệu thật. |
 
 | Bước | File dự kiến | Công việc và ranh giới |
@@ -73,12 +75,11 @@ Phương án đã duyệt xếp dọc dưới 1280 px. Từ 1280 px, dùng cột
 | 2. Application Shell | `src/app/(admin)/layout.tsx` | Thêm wrapper và khung inset desktop, landmark `main`, cơ chế chuyển focus giữa shell và drawer, điểm bỏ qua điều hướng. Giữ route effect, guard và cấu trúc `children`. Kiểm phần cuộn, clipping, backdrop và sticky. |
 | 3. Sidebar | `src/components/layout/AdminSidebar.tsx` | Áp dụng toggle desktop 270/76 px và tinh chỉnh drawer hiện có, trạng thái mục hiện tại, thẻ tài khoản và popover. Tái sử dụng `NAV_GROUPS`, `next/link`, `useAuth`, Zustand và icon. Dùng lại một nguồn nhãn cho header; nếu cần tách hằng, đối chiếu từng nhãn, route, role trước/sau. |
 | 4. Header | `src/components/layout/AdminHeader.tsx` | Bố trí nút menu, nhãn trang và trigger Tra cứu nhanh. Giữ cùng modal, shortcut, điểm mount action và đóng khi đổi route. Dùng `Button` hiện có nếu variant và class cục bộ đáp ứng, giữ nút ngữ nghĩa cho icon. |
-| 5. Page layout | `src/app/(admin)/dashboard/DashboardClient.tsx` | Căn tiêu đề, mô tả và ngày từ summary. Đặt KPI, hàng chờ, hai panel phân tích, rồi bảng theo đúng thứ tự DOM. Skeleton theo geometry thực với kích thước co được. Giữ `Button` retry, `Badge`, formatters, liên kết và state chi tiết. `page.tsx` tiếp tục làm entrypoint/guard. |
-| 6. Dashboard components | `src/components/admin/DashboardStats.tsx`, `DashboardRevenueCard.tsx`, `DashboardCourtUsageCard.tsx`, `CourtUsageTable.tsx` | Gom KPI, đồng bộ header panel và áp dụng hàng phân tích theo kích thước đã đề xuất. Dùng `Card` khi phù hợp ngữ nghĩa hoặc style cục bộ cho `section`. Báo lỗi báo cáo doanh thu bằng câu ngắn khi đang dùng số fallback. Giữ truy vấn, số dự phòng, các trường và cách tính. Scope CSS bảng theo Dashboard để giữ giao diện bảng thống kê. |
-| 7. Responsive | Các file ở bước 2–6 | Áp dụng breakpoint, wrap nhãn và giá trị, giới hạn cuộn ngang vào bảng, dành chiều cao ổn định cho Recharts. Đảm bảo drawer đóng ngoài breakpoint và các mục ẩn không nhận focus. Kiểm viewport ngắn, text tiếng Việt dài và zoom. |
-| 8. Accessibility và nhất quán | Các file ở bước 2–6, `src/components/booking/QuickLookupModal.tsx` nếu có lỗi focus/stacking của shell, và caller Dashboard/Quick Lookup của `BookingDetailModal` nếu cần | Kiểm `aria-current`, focus, tên nút icon, `aria-expanded`, vùng bấm, reflow, reduced motion và ngữ nghĩa bảng. Với `BookingDetailModal`, ưu tiên xử lý tại caller trong phạm vi. Mọi điều chỉnh nội bộ nếu cần phải giữ mặc định cho các caller `/booking-requests`, `/all-bookings` và `CustomerBookingsCard`. Giữ form, state tìm kiếm, dữ liệu kết quả và thao tác nghiệp vụ. Nếu dùng portal, kiểm token và focus dialog lồng. |
+| 5. Đo và ánh xạ motion | `REFERENCE_ANALYSIS.md`, `DESIGN_SYSTEM.md` | Lấy computed style, WAAPI và frame theo thời gian. Dùng chỉ số đo cho component tương ứng, ghi rõ giả định cho biến thể đặc thù. |
+| 6. Motion Admin/Employee | `src/app/(admin)/admin-motion.css`, Application Shell và component hiện có | Dùng cùng scope cho feedback, rail, drawer, popover, dialog, form, bảng và trạng thái tải. Giữ màu, typography, bố cục, lọc và cách hiển thị dữ liệu đã nghiệm thu. |
+| 7. Xác minh và rà soát | Hai bộ test Playwright hiện có và mới, Impeccable audit/critique | Kiểm desktop mở/thu gọn, tablet, mobile và reduced motion. Chạy 23 ca Phase 2/2.1 cùng ca motion mới và kiểm kỹ thuật. |
 
-`OperationsState` là tham chiếu cho feedback và có thể dùng nếu khớp lưới thật. Tái sử dụng `Button`, `Badge`, `Card`, `Input`, `Label`, `Pagination` và các modal hiện có qua API của chúng. Giữ mặc định của primitive. Phạm vi gồm nội dung `/dashboard` và shared shell Admin/Employee. Các trang khác chỉ chịu thay đổi từ shell; riêng nội dung, style cục bộ và luồng của từng trang giữ nguyên.
+`OperationsState` tiếp tục là nguồn trạng thái loading/error. Tái sử dụng `Button`, `Input`, `Select`, `Pagination` và các dialog hiện có. CSS motion áp dụng trong AdminLayout, bao gồm các route Employee được cấp quyền qua shell. Customer/Auth dùng quy tắc hiện hành của các primitive.
 
 Giữ nguyên backend, API, DTO, database, xác thực, phân quyền, logic nghiệp vụ và dữ liệu thật. Dùng framework và dependency hiện có. Mọi chức năng mới cần phê duyệt riêng. Áp dụng YAGNI, KISS và DRY bằng cách tái sử dụng luồng/data hook hiện hành, một nguồn nhãn điều hướng và số lượng token cục bộ tối thiểu.
 
@@ -122,6 +123,26 @@ Fixture độc lập xác nhận bốn link Employee; quyền và `RoleGuard` tr
 
 Điểm thay đổi chính gồm vòng đời dialog dùng chung, phục hồi focus tại header và callback mở chi tiết từ dòng kết quả. `BookingDetailModal` dùng dialog gốc khi mở từ Tra cứu. Các caller hiện có tiếp tục dùng luồng mặc định. [ModalDialog](../../../src/components/ui/ModalDialog.tsx) · [QuickLookupModal](../../../src/components/booking/QuickLookupModal.tsx) · [QuickLookupResults](../../../src/components/booking/QuickLookupResults.tsx) · [BookingDetailModal](../../../src/components/booking/BookingDetailModal.tsx) · [AdminHeader](../../../src/components/layout/AdminHeader.tsx) · [AdminSidebar](../../../src/components/layout/AdminSidebar.tsx)
 
+## Phase 3 · Motion và micro-interactions theo Kindstep
+
+**29/11/2026.** Đo trực tiếp Kindstep bằng Playwright MCP và dùng nền tảng motion đó cho UI hiện có. Rail và drawer là chuyển động điều hướng chính. Phản hồi ở nút, nav, card hành động, bảng và form dùng timing ngắn. Lớp overlay thay đổi trạng thái tương tác ngay khi người dùng thao tác. [Bảng đối chiếu trước/sau](REFERENCE_ANALYSIS.md#phase-3--motion-đo-trên-trình-duyệt) · [Quy tắc motion](DESIGN_SYSTEM.md#motion-của-application-shell-và-admin-ui)
+
+| Phạm vi | File |
+| --- | --- |
+| CSS và shell | `src/app/(admin)/admin-motion.css`, `src/app/(admin)/layout.tsx`, `AdminHeader.tsx`, `AdminSidebar.tsx` |
+| Các primitive | `Button.tsx`, `CustomDatePicker.tsx`. Field, nút, pagination, bảng và dialog được áp dụng qua selector có scope. |
+| Motion cục bộ | `DashboardStats.tsx`, `DashboardCourtUsageCard.tsx`, `DashboardRevenueCard.tsx`, `RevenueChart.tsx`, `CourtOperationsModal.tsx`, `StatisticsClient.tsx`. Các sửa đổi chỉ liên quan feedback, press hoặc việc chạy lại animation dữ liệu. |
+| Kiểm thử | `scripts/check-admin-motion.playwright.cjs` và hồi quy từ `scripts/check-admin-shell.playwright.cjs` |
+| Tài liệu | `REFERENCE_ANALYSIS.md`, `DESIGN_SYSTEM.md` và kế hoạch này |
+
+Shell đã được kiểm tra qua Admin ở `/dashboard`, `/statistics`, `/schedule`, `/booking-requests`, `/payments`, `/manage-courts`, `/employees`, `/all-bookings`, `/audits`, `/customers` và `/customers/[id]`. Các route Employee đi qua cùng `.admin-shell`. Employee thật vẫn **Not Verified** do thiếu phiên kiểm thử được cung cấp. `/profile` chạy ngoài AdminLayout, tương tự Customer/Auth.
+
+Playwright MCP trên bản production với phiên Admin và API thật đạt **9/9 ca motion** cùng **23/23 ca hồi quy Phase 2/2.1**. Rail và Search được đối chiếu ở desktop mở/thu gọn 1440×900, drawer ở tablet 768×844 và mobile 390×844. Bộ test kiểm cả reduced motion, focus trong native dialog, lớp lồng và refetch giữ nguyên hàng kết quả. Playwright lưu 16 frame so sánh Search/Tra cứu ở normal và reduced trong thư mục tạm. Đo timing chính dựa trên CSS/WAAPI và mẫu frame, vì thời gian ghi ảnh còn phụ thuộc độ trễ chụp. [Bộ test motion](../../../scripts/check-admin-motion.playwright.cjs) · [Bộ test hồi quy](../../../scripts/check-admin-shell.playwright.cjs)
+
+`npm run type-check` đạt, `npm run check:api-error` đạt 17/17 và `npm run build` sinh 22/22 trang. `npm run lint` vẫn báo `Invalid project directory provided` từ script `next lint`, trùng baseline.
+
+Impeccable detector báo hai advisory về spring. Curve có overshoot nhỏ lấy từ số đo Kindstep và được giữ theo yêu cầu fidelity. Independent Critique tái hiện hai bất ổn và xác nhận đã xử lý trong Chromium fixture. Mép nút giữ nguyên vùng hover, popover/drawer tiếp tục từ frame đang hiển thị khi mở lại giữa lúc đóng. Drawer và popover đóng tương tác ngay trong phần exit, tooltip cập nhật điểm neo khi rail dừng. Native dialog đóng tức thì để giữ vòng đời focus/scroll và Escape theo lớp. Stagger, tween dữ liệu và fade toàn trang được bỏ qua theo bảng ánh xạ.
+
 ## Kiểm thử hồi quy cho các phase tiếp theo
 
 | Luồng | Kiểm tra và kết quả kỳ vọng |
@@ -152,4 +173,4 @@ Ghi lại ảnh trước/sau và kích thước đã kiểm trên trình duyệt
 
 ### Phạm vi được phép triển khai
 
-Phase 2.1 dừng tại bước review Application Shell. Bố cục hai panel và nội dung Dashboard thuộc Phase 3, chờ phê duyệt riêng.
+Phase 2 và 2.1 đã nghiệm thu. Phase 3 áp dụng motion theo Kindstep trên shell và các route Admin/Employee hiện có. Phase 4 chờ người dùng review Phase 3.

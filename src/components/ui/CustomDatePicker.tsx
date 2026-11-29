@@ -174,6 +174,8 @@ export function CustomDatePicker({
         <div
           role="dialog"
           aria-label="Chọn ngày"
+          data-admin-motion="calendar"
+          data-placement={placement}
           className={`absolute left-0 z-[110] w-[310px] select-none rounded-[12px] border border-line bg-white p-4 shadow-md ${
             placement === "top" ? "bottom-full mb-2" : "top-full mt-2"
           }`}

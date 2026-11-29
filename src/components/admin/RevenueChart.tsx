@@ -83,7 +83,7 @@ export function RevenueChart({
                 }}
                 formatter={(val: number) => [formatCurrency(val), "Doanh thu"]}
               />
-              <Bar dataKey="revenue" fill="#087F5B" radius={[4, 4, 0, 0]} maxBarSize={32} />
+              <Bar dataKey="revenue" fill="#087F5B" radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>

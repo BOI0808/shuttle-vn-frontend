@@ -123,6 +123,7 @@ export default function StatisticsClient() {
               {GROUP_BY_OPTIONS.map((option) => (
                 <Button
                   key={option.value}
+                  data-admin-motion="tab"
                   type="button"
                   variant={draft.groupBy === option.value ? "outline" : "ghost"}
                   onClick={() =>

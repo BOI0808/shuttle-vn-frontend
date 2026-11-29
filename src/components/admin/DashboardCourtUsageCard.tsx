@@ -53,7 +53,7 @@ export function DashboardCourtUsageCard({
                   <div className="relative h-[6px] flex-1 rounded-[3px] bg-surface-soft">
                     {court.bookedHours > 0 ? (
                       <div
-                        className="h-full rounded-[3px] bg-ink-muted transition-all duration-200"
+                        className="h-full rounded-[3px] bg-ink-muted"
                         style={{ width: `${bookedPct}%` }}
                       />
                     ) : (
@@ -75,7 +75,7 @@ export function DashboardCourtUsageCard({
                   <div className="relative h-[6px] flex-1 rounded-[3px] bg-surface-soft">
                     {court.completedHours > 0 ? (
                       <div
-                        className="h-full rounded-[3px] bg-brand transition-all duration-200"
+                        className="h-full rounded-[3px] bg-brand"
                         style={{ width: `${completedPct}%` }}
                       />
                     ) : (

@@ -2,7 +2,7 @@
 
 **ShuttleVN · Đã phê duyệt · 29/11/2026**
 
-Phạm vi gồm `/dashboard` và shell dùng chung cho Admin/Employee. Người dùng đã duyệt bộ thông số tham chiếu và sidebar desktop thu gọn. Bố cục hai panel tại 1280 px trở lên được duyệt với điều kiện kiểm chứng khả năng hiển thị trên trình duyệt. Nội dung các trang khác tiếp tục theo [Design System đã phê duyệt](../DESIGN_SYSTEM.md) và định hướng trong [DESIGN.md](../DESIGN.md).
+Phạm vi phần nhìn đã duyệt gồm `/dashboard` và shell dùng chung cho Admin/Employee, cùng sidebar desktop thu gọn. Phase 3 áp dụng quy tắc motion cho toàn bộ UI dưới Application Shell. Bố cục và cách trình bày Dashboard đang chạy là mốc nghiệm thu. Các đề xuất hình học dưới đây được giữ làm tham chiếu lịch sử. [Design System đã phê duyệt](../DESIGN_SYSTEM.md) · [DESIGN.md](../DESIGN.md)
 
 ## Định hướng và căn cứ
 
@@ -91,3 +91,18 @@ Sidebar desktop mặc định mở **270 px** và có nút chuyển sang **76 px
 | Feedback | Skeleton kế thừa lưới và heading thực, khối loading có tên, `aria-busy` và giảm chuyển động theo hệ thống. Lỗi summary giữ retry, phân biệt số 0 hợp lệ với dữ liệu chưa tải. Trống theo từng khu vực, dùng câu ngắn về lý do hoặc thao tác liên quan sẵn có. |
 
 Hover và pressed đổi nền/viền mà không làm dịch bố cục, trong khoảng 150–200 ms. `:focus-visible` có viền 2 px và khoảng đệm rõ, tránh cắt tại mép card và che bởi sticky header. Nút vô hiệu hóa giữ nhãn dễ đọc. Drawer đưa focus vào trong, giới hạn Tab, đóng bằng Escape/nút đóng/backdrop và trả focus hợp lý. Khi có nhiều lớp, Escape đóng lớp trên cùng. Giữ thứ tự DOM theo luồng đọc, hỗ trợ zoom và `prefers-reduced-motion`, không dùng màu đơn độc để diễn đạt trạng thái. [Kế hoạch triển khai và kiểm thử](DASHBOARD_REDESIGN_PLAN.md)
+
+## Motion của Application Shell và Admin UI
+
+Các giá trị dùng chung đặt trong `.admin-shell`. Easing chuẩn là `cubic-bezier(0.4, 0, 0.2, 1)`, easing tới là `cubic-bezier(0.22, 1, 0.36, 1)` và easing rời là `cubic-bezier(0.55, 0, 1, 0.45)`. Chuyển giữa hai trạng thái trực tiếp bắt đầu với delay 0. [Số đo Kindstep và bảng ánh xạ](REFERENCE_ANALYSIS.md#phase-3--motion-đo-trên-trình-duyệt) · [CSS motion](../../../src/app/%28admin%29/admin-motion.css)
+
+| Nhóm | Quy tắc triển khai |
+| --- | --- |
+| Feedback | Viền, nền, chữ và focus field 150 ms easing chuẩn. Button và pagination 200 ms, press `.96`. Nav và tài khoản press `.98`. Search press `.99`, ô từ khóa hiện focus ngay. Icon nav hover `scale(1.1)`, icon search thêm `rotate(-12deg)`, 300 ms easing tới. |
+| Card hành động | Lớp nền con 300 ms từ `opacity:0, scale(.95)` đến trạng thái đủ, easing tới. Nội dung con press `.97` trong 150 ms. Vùng click và bố cục giữ ổn định. |
+| Rail và drawer | Rail desktop 270↔76 px, 300 ms easing tới cho width và easing chuẩn cho padding. Drawer mobile từ `translateX(-100%)` về 0, 460 ms spring nội suy, ra 230 ms easing rời. Backdrop 260/180 ms. |
+| Popover | Tài khoản vào 350 ms từ `y:4px, scale(.92), opacity:0` với spring lấy mẫu. Thoát 120 ms, panel inert ngay. Lịch dùng chung spring 350 ms với offset ±4 px lấy từ vị trí của trigger. |
+| Dialog | Panel vào từ `y:-10px, scale(.96)` trong 350 ms easing tới và fade 500 ms spring. Backdrop native fade 260 ms `ease-out`. Điều khiển đóng, focus, Escape và khóa cuộn cập nhật theo thao tác hiện tại. |
+| Tải, dữ liệu và reduced motion | Giữ skeleton và spinner đang có. Khi giảm chuyển động, hiện ngay trạng thái cuối, bỏ spatial motion, fade và vòng lặp. Phản hồi màu, focus ring, trạng thái loading và disabled vẫn nhìn thấy. Refetch cập nhật dữ liệu trực tiếp, không khởi động lại tween của biểu đồ hoặc animation của hàng. |
+
+Chuyển động trang trí như stagger, nảy của nút khi hover và toàn trang fade không thuộc bộ quy tắc. Drawer và popover dùng transition để tiếp tục từ trạng thái đang hiển thị nếu thao tác đảo chiều. Nơi trình duyệt chưa hỗ trợ `interactivity: inert`, đóng tức thì để bảo toàn thao tác bàn phím.

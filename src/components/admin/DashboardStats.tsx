@@ -70,12 +70,13 @@ export function DashboardStats({ summary }: { summary: DashboardSummary }) {
           <Link
             key={stat.label}
             href={stat.href}
+            data-admin-motion="card"
             className={cn(
               className,
-              "transition-all duration-150 ease-out hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              "transition-colors duration-150 ease-out hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             )}
           >
-            {content}
+            <div className="flex flex-1 flex-col justify-between">{content}</div>
           </Link>
         ) : (
           <div key={stat.label} className={className}>
