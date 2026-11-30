@@ -47,16 +47,6 @@ export function ChatPanel({
     if (list) list.scrollTop = list.scrollHeight;
   }, [messages, toolLabel]);
 
-  // Escape nghe ở document: khung chat là div không tương tác, gắn onKeyDown
-  // trực tiếp lên nó vi phạm quy tắc a11y typescript:S6848.
-  useEffect(() => {
-    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") onMinimize();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [onMinimize]);
-
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSubmit) return;
@@ -68,6 +58,11 @@ export function ChatPanel({
     <div
       role="dialog"
       aria-label="Trợ lý AI ShuttleVN"
+      // Escape chỉ tính khi focus nằm trong panel; nghe ở document sẽ cướp
+      // phím này từ modal/dropdown khác và kéo focus về nút chatbot.
+      onKeyDown={(event) => {
+        if (event.key === "Escape") onMinimize();
+      }}
       className="fixed bottom-32 right-6 z-[60] flex h-[520px] max-h-[80vh] w-[380px] max-w-[90vw] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl"
     >
       <div className="flex h-14 shrink-0 items-center justify-between bg-[#1a1f2e] px-4 text-white">
