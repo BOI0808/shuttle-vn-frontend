@@ -258,6 +258,7 @@ export function CourtGrid({ date, showBookingDetails = false, readOnly = false }
                         nowFrac={nowFrac}
                         startMinutes={totalMin}
                         isPast={slotIsPast}
+                        isMine={slotFound?.isMine === true}
                         courtName={court.court.name}
                         onClickAvailable={readOnly ? undefined : (e, name, min) =>
                           handleClickAvailable(e, court.court.courtId, name, min, court.slots)
@@ -286,10 +287,6 @@ export function CourtGrid({ date, showBookingDetails = false, readOnly = false }
             {
               label: "Còn trống",
               style: { background: "#fff", border: "1px solid #d1d5db" },
-            },
-            {
-              label: "Đã đặt",
-              style: { background: "#e5e7eb", border: "1px solid #d1d5db" },
             },
             { label: "Đặt của bạn", style: { background: "#10b981" } },
             {
