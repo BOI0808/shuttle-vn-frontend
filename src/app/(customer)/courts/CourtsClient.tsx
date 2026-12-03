@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { CourtGrid } from "@/components/court/CourtGrid";
+import styles from "@/components/layout/customer.module.css";
 import { CustomDatePicker } from "@/components/ui/CustomDatePicker";
+import { cn } from "@/utils";
 
 function formatDateValue(date: Date) {
   const y = date.getFullYear();
@@ -60,7 +62,7 @@ export default function CourtsClient() {
         <CustomDatePicker value={date} onChange={setDate} />
       </div>
       {/* Main content */}
-      <div className="max-w-[1400px] mx-auto px-7 py-6 flex flex-col gap-5">
+      <div className={cn(styles.container, "flex flex-col gap-5 py-6")}>
         <CourtGrid date={date} />
       </div>
     </>

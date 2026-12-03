@@ -1,130 +1,115 @@
-import { useEffect, useRef, useState } from "react";
+"use client";
+
+import { useEffect, useId, useRef } from "react";
 import Link from "next/link";
+import { ChevronDown, History, LogOut, UserRound } from "lucide-react";
+
+import styles from "@/components/layout/customer.module.css";
 import { cn } from "@/utils";
+
+interface UserMenuProps {
+  initials: string;
+  displayName: string;
+  pathname: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  isLoggingOut: boolean;
+  onLogout: () => void;
+}
 
 export function UserMenu({
   initials,
   displayName,
+  pathname,
+  open,
+  onOpenChange,
   isLoggingOut,
   onLogout,
-}: {
-  initials: string;
-  displayName: string;
-  isLoggingOut: boolean;
-  onLogout: () => void;
-}) {
-  const [menuOpen, setMenuOpen] = useState(false);
+}: UserMenuProps) {
+  const panelId = useId();
   const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        menuRef.current &&
-        !menuRef.current.contains(event.target as Node)
-      ) {
-        setMenuOpen(false);
-      }
+    if (!open) return;
+
+    function closeOnOutsidePress(event: PointerEvent) {
+      if (!menuRef.current?.contains(event.target as Node)) onOpenChange(false);
     }
 
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-      }
-    }
+    document.addEventListener("pointerdown", closeOnOutsidePress);
+    return () => document.removeEventListener("pointerdown", closeOnOutsidePress);
+  }, [open, onOpenChange]);
 
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
+  function closeAndRestoreFocus() {
+    onOpenChange(false);
+    triggerRef.current?.focus();
+  }
 
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, []);
+  const accountLinkClassName = cn(styles.control, styles.surfaceLink);
 
   return (
-    <div className="relative" ref={menuRef}>
+    <div
+      className={styles.account}
+      ref={menuRef}
+      onBlur={(event) => {
+        if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          onOpenChange(false);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          event.stopPropagation();
+          closeAndRestoreFocus();
+        }
+      }}
+    >
       <button
+        ref={triggerRef}
         type="button"
-        onClick={() => setMenuOpen((v) => !v)}
-        aria-expanded={menuOpen}
-        aria-haspopup="menu"
-        className="flex h-[40px] items-center gap-2 rounded-[8px] border border-white/15 bg-white/10 px-3 transition-colors duration-150 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        onClick={() => onOpenChange(!open)}
+        aria-label={`Tùy chọn tài khoản ${displayName}`}
+        aria-expanded={open}
+        aria-controls={panelId}
+        data-current={pathname === "/profile" ? "" : undefined}
+        className={cn(styles.control, styles.headerLink, styles.accountTrigger)}
       >
-        <div className="flex size-[28px] shrink-0 items-center justify-center rounded-full bg-brand font-sans text-[12px] font-semibold text-white">
-          {initials}
-        </div>
-        <span className="max-w-[160px] truncate font-sans text-[14px] font-semibold leading-[20px] text-white">
-          {displayName}
-        </span>
-        <span
-          className={cn(
-            "material-symbols-outlined text-[18px] text-white/80 transition-transform duration-200",
-            menuOpen && "rotate-180"
-          )}
-          aria-hidden="true"
-        >
-          keyboard_arrow_down
-        </span>
+        <span className={styles.accountInitial} aria-hidden="true">{initials}</span>
+        <span className={styles.accountName}>{displayName}</span>
+        <ChevronDown size={16} aria-hidden />
       </button>
 
-      {menuOpen && (
-        <div
-          role="menu"
-          data-ui-motion="popover"
-          className="absolute right-0 top-[calc(100%+8px)] z-60 min-w-[200px] rounded-[12px] border border-line bg-white p-1.5 shadow-md"
+      <div id={panelId} hidden={!open} className={styles.accountPanel}>
+        <Link
+          href="/profile"
+          aria-current={pathname === "/profile" ? "page" : undefined}
+          onNavigate={closeAndRestoreFocus}
+          className={accountLinkClassName}
         >
-          <MenuItem href="/profile" icon="person" onClick={() => setMenuOpen(false)} accent>
-            Hồ sơ cá nhân
-          </MenuItem>
-          <MenuItem href="/my-bookings" icon="history" onClick={() => setMenuOpen(false)}>
-            Lịch sử đặt sân
-          </MenuItem>
-          <div className="my-1 border-t border-line" />
+          <UserRound size={18} aria-hidden />
+          Hồ sơ cá nhân
+        </Link>
+        <Link
+          href="/my-bookings"
+          aria-current={pathname === "/my-bookings" ? "page" : undefined}
+          onNavigate={closeAndRestoreFocus}
+          className={accountLinkClassName}
+        >
+          <History size={18} aria-hidden />
+          Lịch sử đặt sân
+        </Link>
+        <div className={styles.logoutRow}>
           <button
             type="button"
-            role="menuitem"
             disabled={isLoggingOut}
             onClick={onLogout}
-            className="flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2.5 font-sans text-[14px] font-medium text-status-danger transition-colors hover:bg-status-danger-soft disabled:opacity-50"
+            className={cn(accountLinkClassName, styles.logout)}
           >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              logout
-            </span>
-            {isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}
+            <LogOut size={18} aria-hidden />
+            {isLoggingOut ? "Đang đăng xuất…" : "Đăng xuất"}
           </button>
         </div>
-      )}
+      </div>
     </div>
-  );
-}
-
-function MenuItem({
-  href,
-  icon,
-  children,
-  onClick,
-  accent,
-}: {
-  href: string;
-  icon: string;
-  children: React.ReactNode;
-  onClick: () => void;
-  accent?: boolean;
-}) {
-  return (
-    <Link
-      href={href}
-      role="menuitem"
-      onClick={onClick}
-      className={cn(
-        "flex items-center gap-2.5 rounded-[8px] px-3 py-2.5 font-sans text-[14px] font-medium transition-colors hover:bg-surface-bg",
-        accent ? "text-brand-strong" : "text-ink"
-      )}
-    >
-      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-        {icon}
-      </span>
-      {children}
-    </Link>
   );
 }
