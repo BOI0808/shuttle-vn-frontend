@@ -15,6 +15,7 @@ export function BookingLookupForm({ onSubmit, pending }: BookingLookupFormProps)
   const [code, setCode] = useState("");
   const [contact, setContact] = useState("");
   const [error, setError] = useState("");
+  const [contactError, setContactError] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -22,13 +23,21 @@ export function BookingLookupForm({ onSubmit, pending }: BookingLookupFormProps)
     if (pending) return;
 
     const normalized = code.trim().toUpperCase();
+    const normalizedContact = contact.trim();
     if (!normalized.startsWith("DS-") || normalized.length < 4) {
       setError(normalized ? "Mã đặt sân phải bắt đầu bằng DS-, ví dụ DS-XXXXX." : "Nhập mã đặt sân.");
-      formRef.current?.querySelector("input")?.focus();
+      formRef.current?.querySelector<HTMLInputElement>("#bookingCode")?.focus();
+      return;
+    }
+    if (!normalizedContact) {
+      setError("");
+      setContactError("Nhập số điện thoại hoặc email đã dùng khi đặt sân.");
+      formRef.current?.querySelector<HTMLInputElement>("#contact")?.focus();
       return;
     }
     setError("");
-    onSubmit(normalized, contact.trim());
+    setContactError("");
+    onSubmit(normalized, normalizedContact);
   }
 
   return (
@@ -54,19 +63,22 @@ export function BookingLookupForm({ onSubmit, pending }: BookingLookupFormProps)
       </div>
       <div className="space-y-1.5">
         <label htmlFor="contact" className="block text-sm font-semibold">
-          Số điện thoại <span className="font-normal text-ink-secondary">(không bắt buộc)</span>
+          Số điện thoại hoặc email <span aria-hidden="true">*</span>
         </label>
         <Input
           id="contact"
           value={contact}
-          onChange={(event) => setContact(event.target.value)}
-          type="tel"
+          onChange={(event) => { setContact(event.target.value); setContactError(""); }}
+          type="text"
+          required
           autoComplete="off"
-          aria-describedby="lookup-contact-help"
+          aria-invalid={Boolean(contactError)}
+          aria-describedby={contactError ? "lookup-contact-help lookup-contact-error" : "lookup-contact-help"}
           readOnly={pending}
-          className="text-base sm:text-sm"
+          className={cn("text-base sm:text-sm", contactError && "border-status-danger")}
         />
-        <p id="lookup-contact-help" className="text-sm text-ink-secondary">Nếu nhập, hãy dùng số điện thoại đã dùng khi đặt sân.</p>
+        <p id="lookup-contact-help" className="text-sm text-ink-secondary">Nhập số điện thoại hoặc email đã dùng khi đặt sân để xác minh.</p>
+        {contactError && <p id="lookup-contact-error" role="alert" className="text-sm text-status-danger">{contactError}</p>}
       </div>
       <Button type="submit" loading={pending} icon="search" className="hover:translate-y-0 hover:shadow-none">
         {pending ? "Đang tra cứu…" : "Tra cứu đơn"}

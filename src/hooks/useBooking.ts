@@ -66,7 +66,8 @@ export function useBooking(id: string) {
  */
 export function useBookingLookup() {
   return useMutation({
-    mutationFn: (code: string) => bookingService.getBookingByCode(code),
+    mutationFn: ({ code, contact }: { code: string; contact: string }) =>
+      bookingService.getBookingByCode(code, contact),
   });
 }
 

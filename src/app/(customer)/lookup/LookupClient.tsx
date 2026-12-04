@@ -6,12 +6,12 @@ import { BookingLookupForm } from "@/components/booking/BookingLookupForm";
 import { BookingLookupResult } from "@/components/booking/BookingLookupResult";
 import { HotlineLink } from "@/components/ui/HotlineLink";
 import { useBookingLookup } from "@/hooks/useBooking";
-import type { BookingDetail } from "@/types";
+import type { PublicBookingLookup } from "@/types";
 import { cn, getErrorMessage, isNotFoundError } from "@/utils";
 import styles from "@/components/booking/customer-booking.module.css";
 
 type LookupResult =
-  | { booking: BookingDetail }
+  | { booking: PublicBookingLookup }
   | { notFound: true }
   | { error: string };
 
@@ -20,19 +20,22 @@ export default function LookupClient() {
   const requestInFlight = useRef(false);
   const lookup = useBookingLookup();
 
-  function handleSubmit(code: string, phone: string) {
+  function handleSubmit(code: string, contact: string) {
     if (requestInFlight.current) return;
     requestInFlight.current = true;
     setResult(null);
-    lookup.mutate(code, {
-      onSuccess: (booking) => {
-        setResult(!phone || booking.customerPhone === phone ? { booking } : { notFound: true });
-      },
-      onError: (error) => {
-        setResult(isNotFoundError(error) ? { notFound: true } : { error: getErrorMessage(error) });
-      },
-      onSettled: () => { requestInFlight.current = false; },
-    });
+    lookup.mutate(
+      { code, contact },
+      {
+        onSuccess: (booking) => {
+          setResult({ booking });
+        },
+        onError: (error) => {
+          setResult(isNotFoundError(error) ? { notFound: true } : { error: getErrorMessage(error) });
+        },
+        onSettled: () => { requestInFlight.current = false; },
+      }
+    );
   }
 
   return (
