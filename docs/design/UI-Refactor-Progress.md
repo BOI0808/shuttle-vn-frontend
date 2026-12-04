@@ -5,8 +5,8 @@
 | Phase | Trạng thái | Thay đổi trong repo frontend |
 | --- | --- | --- |
 | 00 · Discovery, Design Analysis & Baseline | Phê duyệt có điều kiện | `docs/design/UI-Refactor-Context.md`, `docs/design/UI-Refactor-Progress.md` |
-| 01 · Customer UI Foundation | Chờ Đinh Nhật Khôi phê duyệt | Layout khách, điều hướng, tài khoản, hotline, khung `/courts`, landmark đặt sân và tài liệu |
-| 02 · Authentication | Chưa bắt đầu | — |
+| 01 · Customer UI Foundation | Phê duyệt có điều kiện | Layout khách, điều hướng, tài khoản, hotline, khung `/courts`, landmark đặt sân và tài liệu |
+| 02 · Authentication | Chờ Đinh Nhật Khôi phê duyệt | Layout xác thực, Login, Register, Set Password, gửi lại liên kết và tài liệu |
 | 03 · Court Discovery & Selection | Chưa bắt đầu | — |
 | 04 · Booking Experience | Chưa bắt đầu | — |
 | 05 · Booking Management & Lookup | Chưa bắt đầu | — |
@@ -94,4 +94,55 @@ Edge headless dùng cùng fixture sân, đơn, hồ sơ, cookie loopback, locale
 - **Phase 06** xử lý lưới `280px 1fr` làm hồ sơ tràn ngang, `h1` hồ sơ và advisory animation trợ lý. Chỉnh sửa hồ sơ, đổi mật khẩu và SSE chưa được kiểm chứng tích hợp.
 - Backend thật, phiên xác thực thật và bảo vệ CSRF phía máy chủ vẫn chưa được xác minh. Bốn giới hạn Phase 00 còn được ghi nhận, gồm `next lint`, backend thật, ảnh xác thực dùng fixture và engine Impeccable được launcher yêu cầu trong sandbox.
 
-**Phase 01 chờ phê duyệt. Phase 02 chưa bắt đầu.**
+**Phase 01 được Đinh Nhật Khôi phê duyệt có điều kiện ngày 03/12/2026.** Chủ dự án cho phép thực hiện riêng Phase 02 và giữ các giới hạn đã chấp nhận.
+
+## Phase 02 · Authentication UI Refactor · 03/12/2026
+
+Frontend bắt đầu ở `refactor/ui-refactor`, HEAD `5b5766e9ae8c5dc16dd4dfcd6f1a9a7ea2d0ef02`, cây làm việc sạch. `customer.module.css` và hai tài liệu thiết kế đều đã được Git theo dõi ở HEAD đó. Backend chỉ đọc, vẫn ở `a0b38fc270249679bef9e5e796437497de802b1b` với mục xóa log có từ trước. Phase 02 không stage, commit, push, merge hay chỉnh UI Customer, Admin, Employee.
+
+### Tệp và quyết định
+
+| Tệp | Nội dung |
+| --- | --- |
+| `src/app/(auth)/layout.tsx`, `login/page.tsx`, `register/page.tsx`, `set-password/page.tsx` | Header xác thực, nội dung từng trang, một H1 và một landmark chính. |
+| `src/app/(auth)/auth.module.css`, `racket.svg` | CSS chỉ áp dụng cho auth và SVG gốc từ Figma, đóng gói thành tài nguyên tĩnh của Next.js. |
+| `src/components/auth/AuthPage.tsx`, `AuthField.tsx` | Khung dùng lại cho ba trang, input có labels, autofill, lỗi gắn với trường và nút hiện mật khẩu bằng bàn phím. |
+| `src/components/auth/LoginForm.tsx`, `RegisterForm.tsx`, `SetPasswordForm.tsx`, `ResendSetupLinkButton.tsx` | Phản hồi chờ, lỗi, thành công và hỗ trợ kích hoạt trong form. |
+| `docs/design/UI-Refactor-Context.md`, `UI-Refactor-Progress.md` | Quyết định, phạm vi đã duyệt, kiểm tra và liên kết bằng chứng. |
+
+- **Figma MCP** dùng kết nối OAuth, đọc metadata section `3325:112`, design context và variables của bảy node `118/119/121/122/124/125/126`, lưu tám ảnh, xuất SVG qua Figma Use ở `3325:145`. Ba frame mặc định là desktop, ba frame ghép cặp là bảng trạng thái. CSS kế thừa màu, font và bán kính hiện có. Trên mobile/tablet đưa hướng dẫn cần thiết vào form. [Tham chiếu Figma](../../../Plan/phase-02-2026-12-03/figma/)
+- **UI/UX Pro Max** đã chạy ba truy vấn `--domain ux` về nhãn, lỗi, khôi phục, autofill, paste OTP/mật khẩu, bàn phím, vùng chạm và phản hồi tải. Truy vấn `--stack nextjs` bổ sung kiểm tra triển khai. Áp dụng nhãn rõ ràng, lỗi theo trường, giữ giá trị sau lỗi, thứ tự Tab, vùng chạm 44 px và thông báo ngay cạnh thao tác. [Kết quả truy vấn](../../../Plan/phase-02-2026-12-03/ui-ux-pro-max.txt)
+- **Impeccable** chạy launcher 0.1.32 một lần và vẫn bị chặn tạo cache. Đọc trực tiếp PRODUCT/DESIGN và áp dụng hướng dẫn theo comp, Operate, Craft Floor và rubric critique. Detector 0.1.27 chạy trực tiếp trên `src`, exit 0 với advisory `animate-bounce` ngoài nhóm auth. Engine 0.1.27 vẫn cần cung cấp ngữ cảnh thủ công ở cấu trúc repo này. [Detector](../../../Plan/phase-02-2026-12-03/impeccable-detect.json)
+- **Luồng xác thực** tiếp tục dùng Cookie/HttpOnly, CSRF, Zustand, React Query, Axios, route, payload và validation hiện có. Gỡ liên kết giả “Quên mật khẩu?”. Register giữ xác nhận mật khẩu và 6 ký tự tối thiểu theo schema, giữ cơ chế backend từ chối gửi lại khi còn mã OTP. Set Password giữ cơ chế đọc/xóa token và gửi lại 60 giây hoặc theo `Retry-After`. [Bối cảnh auth](UI-Refactor-Context.md#giao-diện-xác-thực-trong-phase-02)
+
+### Kiểm tra trực quan, tương tác và khả năng truy cập
+
+- **Playwright** qua 13 kịch bản ở Edge 158.0.4370.45 và 12 lượt chụp ở 320 × 600, 390 × 844, 768 × 1024, 1440 × 900. Đã xem ảnh mặc định cùng bảng Figma và các ảnh trạng thái lỗi, chờ, kích hoạt, OTP và gửi lại. Header SVG ban đầu bị proxy chuyển hướng khi phục vụ từ `public`. Đã sửa bằng cách import asset SVG của Next.js, giữ nguyên proxy và xác minh ảnh tải đủ 28 × 28 ở tất cả viewport. [Tổng quan ảnh](../../../Plan/phase-02-2026-12-03/screenshot-overview.png) · [Manifest](../../../Plan/phase-02-2026-12-03/playwright/interaction-manifest.json)
+- **Login** đã kiểm tra submit trống, sai định dạng email, Tab và focus, dán và hiện/ẩn mật khẩu, chờ submit, sai thông tin xác thực, chưa kích hoạt, gửi lại và bộ đếm 60 giây, chuyển hướng thật của frontend theo phản hồi fixture Customer/Employee/Admin.
+- **Register** đã kiểm tra trường bắt buộc, email/điện thoại sai, mật khẩu và xác nhận, gửi OTP và chờ, dán mã bắt đầu bằng 0, HTTP 409 khi mã trước còn hiệu lực, email trùng, mã sai/hết hạn, giữ dữ liệu, chờ đăng ký và chuyển về Login.
+- **Set Password** đã kiểm tra token tổng hợp và xóa khỏi URL, thiếu token, token bị API từ chối, email dài, lỗi mạng, password mismatch và hiện/ẩn, gửi lại, bộ đếm mặc định và HTTP 429 `Retry-After`, trạng thái chờ và chuyển về Login sau khi thành công.
+- **Khả năng truy cập** có một `main`, một `h1`, labels và autocomplete ở ba route. Kiểm tra liên kết lỗi, focus ở trường sai hoặc thông báo mất hiệu lực, vùng chạm 44 px, prefers-reduced-motion và reflow ở 320 CSS px. Tương phản đo trên trang mặc định lần lượt là 3,24:1 cho viền input, 5,35:1 cho placeholder, 13,55:1 cho chữ trong input và 6,99:1 cho CTA chính. Các kiểm tra trong trình duyệt chỉ bao phủ các tiêu chí được ghi. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- **Critique Impeccable** ghi nhận hành động chính dễ nhận biết, nhãn và lỗi theo trường, OTP và hướng dẫn kích hoạt vẫn thấy ở màn hình hẹp, form đăng ký cuộn được. Hai lượt rà ảnh phát hiện SVG khách bị chuyển hướng và nút DevTools che phần form trong ảnh dev. Đã dùng SVG đóng gói và chụp lại auth trên bản production, rồi kiểm tra chuỗi thao tác bằng bàn phím, thông báo dài và các trạng thái vô hiệu hóa.
+- **Console và mạng** không có exception JavaScript. Manifest ghi HTTP 401 fixture khi truy vấn phiên khách, các lỗi HTTP được thử có chủ đích và một request ngắt mạng giả lập. Không gửi email và không có yêu cầu thay đổi dữ liệu backend thật.
+
+### Đối chiếu giao diện bảo vệ
+
+Admin Dashboard và Employee Schedule ở desktop/mobile có 0 pixel khác so với mỗi baseline Phase 00 và Phase 01. Với `/courts` Guest và Customer, desktop/mobile có 0 pixel khác so với Phase 01. Tablet lệch 8.810 pixel mỗi ảnh, giới hạn trong vùng hero y=64–323, mức chênh màu tối đa 3/255 trên một kênh và 11 pixel mỗi ảnh chênh hơn 1/255. Header, điều hướng, lưới sân và footer khớp pixel. Thời gian fixture được cố định theo bằng chứng trước để so đúng vị trí khung giờ. [Kết quả đối chiếu](../../../Plan/phase-02-2026-12-03/playwright/protected-comparison.json)
+
+### Kiểm tra kỹ thuật và giới hạn
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `npm run type-check` | Qua. |
+| `npm run check:api-error` | Qua 17 trường hợp. |
+| `npm run build` | Qua với Next.js 16.3.8. Lần chạy trong sandbox gặp `spawn EPERM`, sau đó build với quyền khởi chạy tiến trình con. |
+| `git diff --check` | Qua. Patch kèm đủ bốn tệp mới, không stage. |
+| `npm run lint` | Baseline vẫn lỗi `Invalid project directory provided` do `next lint`. |
+
+Chưa chạy tích hợp backend thật, phiên xác thực thật, xác minh CSRF ở máy chủ, phát email/OTP thật, trình đọc màn hình hoặc bàn phím và trình quản lý mật khẩu trên thiết bị thật. Không có môi trường test backend an toàn kèm tài khoản được xác nhận. Bằng chứng Playwright dùng fixture. Hạn chế Impeccable 0.1.32 và ngữ cảnh thủ công của 0.1.27 tiếp tục được ghi nhận. [Bằng chứng và cách chạy lại](../../../Plan/phase-02-2026-12-03/README.md) · [Patch đầy đủ](../../../Plan/phase-02-2026-12-03/phase-02.patch)
+
+### Điều chỉnh để giảm cuộn
+
+Giảm khoảng đệm dọc, căn khung desktop theo chiều cao khả dụng, đưa nút OTP cạnh email và ghép các trường liên quan của Register ở màn hình rộng. Playwright xác nhận trạng thái ban đầu của cả ba trang vừa viewport ở 1280 × 720, 1366 × 768, 1440 × 900, 768 × 1024, 375 × 812 và 390 × 844. Trang tiếp tục cuộn khi nội dung dài vượt khung, ví dụ Register ở 375 × 667. [Ảnh Register desktop](../../../Plan/phase-02-2026-12-03/viewport-fit/register-1280x720.png) · [Ảnh Register mobile](../../../Plan/phase-02-2026-12-03/viewport-fit/register-375x812.png) · [Số đo](../../../Plan/phase-02-2026-12-03/viewport-fit/measurements.json)
+
+**Phase 02 chờ Đinh Nhật Khôi phê duyệt.**
