@@ -1,80 +1,66 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useRef, useState } from "react";
 import { BookingLookupForm } from "@/components/booking/BookingLookupForm";
 import { BookingLookupResult } from "@/components/booking/BookingLookupResult";
+import { HotlineLink } from "@/components/ui/HotlineLink";
 import { useBookingLookup } from "@/hooks/useBooking";
 import type { BookingDetail } from "@/types";
-import { getErrorMessage, isNotFoundError } from "@/utils";
+import { cn, getErrorMessage, isNotFoundError } from "@/utils";
+import styles from "@/components/booking/customer-booking.module.css";
+
+type LookupResult =
+  | { booking: BookingDetail }
+  | { notFound: true }
+  | { error: string };
 
 export default function LookupClient() {
-  const [notFoundCode, setNotFoundCode] = useState<string | null>(null);
-  const [foundBooking, setFoundBooking] = useState<BookingDetail | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [result, setResult] = useState<LookupResult | null>(null);
+  const requestInFlight = useRef(false);
+  const lookup = useBookingLookup();
 
-  const { mutate: lookup } = useBookingLookup();
-
-  function handleSubmit(code: string, contact: string) {
-    setErrorMessage(null);
-    lookup(code, {
+  function handleSubmit(code: string, phone: string) {
+    if (requestInFlight.current) return;
+    requestInFlight.current = true;
+    setResult(null);
+    lookup.mutate(code, {
       onSuccess: (booking) => {
-        const contactMatch = !contact || booking.customerPhone === contact;
-        if (contactMatch) {
-          setFoundBooking(booking);
-          setNotFoundCode(null);
-        } else {
-          setFoundBooking(null);
-          setNotFoundCode(code);
-        }
+        setResult(!phone || booking.customerPhone === phone ? { booking } : { notFound: true });
       },
       onError: (error) => {
-        setFoundBooking(null);
-        if (isNotFoundError(error)) {
-          setNotFoundCode(code);
-          return;
-        }
-        setNotFoundCode(null);
-        setErrorMessage(getErrorMessage(error));
+        setResult(isNotFoundError(error) ? { notFound: true } : { error: getErrorMessage(error) });
       },
+      onSettled: () => { requestInFlight.current = false; },
     });
   }
 
-  const hasResult = notFoundCode !== null || foundBooking !== null;
-
   return (
-    <div className="max-w-[560px] mx-auto px-4 py-11 pb-16">
-      {/* Page header */}
-      <div className="text-center mb-8">
-        <div className="inline-flex items-center justify-center w-[52px] h-[52px] rounded-[14px] bg-green-50 border border-green-200 mb-3.5">
-          <span className="material-symbols-outlined text-[26px] text-emerald-500">
-            manage_search
-          </span>
+    <div className={styles.lookup}>
+      <header className={styles.pageHeader}>
+        <div>
+          <h1>Tra cứu đơn đặt sân</h1>
+          <p>Nhập mã bạn nhận được sau khi gửi yêu cầu đặt sân.</p>
         </div>
-        <h1 className="font-display text-[22px] font-bold text-gray-900 mb-1.5">
-          Tra cứu đơn đặt sân
-        </h1>
-        <p className="text-[13px] text-gray-400">
-          Nhập mã đặt sân để kiểm tra thông tin chi tiết
-        </p>
+      </header>
+
+      <BookingLookupForm onSubmit={handleSubmit} pending={lookup.isPending} />
+
+      {lookup.isPending && <p role="status" className="mt-3 text-sm text-ink-secondary">Đang tra cứu đơn đặt sân…</p>}
+      {result && "error" in result && (
+        <div role="alert" className={cn(styles.surface, "mt-4 space-y-1 p-4 text-sm")}>
+          <h2 className="text-base font-semibold text-status-danger">Không thể tra cứu lúc này</h2>
+          <p className="text-ink-secondary">{result.error}</p>
+          <p className="text-ink-secondary">Bạn có thể giữ nguyên thông tin và chọn Tra cứu đơn để thử lại.</p>
+        </div>
+      )}
+      {result && "notFound" in result && <BookingLookupResult booking={null} />}
+      {result && "booking" in result && <BookingLookupResult booking={result.booking} />}
+
+      <div className="mt-3 flex flex-wrap justify-between gap-x-4 text-sm">
+        <Link href="/courts" className={styles.textLink}>Về lịch sân</Link>
+        <HotlineLink className={styles.textLink} />
       </div>
-
-      <BookingLookupForm onSubmit={handleSubmit} />
-
-      {errorMessage && (
-        <div
-          role="alert"
-          className="mt-5 rounded-[14px] border border-red-200 bg-red-50 px-5 py-4 text-[13px] text-red-700"
-        >
-          {errorMessage}
-        </div>
-      )}
-
-      {hasResult && (
-        <BookingLookupResult
-          notFoundCode={notFoundCode}
-          booking={foundBooking}
-        />
-      )}
     </div>
   );
 }

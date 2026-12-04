@@ -8,8 +8,8 @@
 | 01 · Customer UI Foundation | Phê duyệt có điều kiện | Layout khách, điều hướng, tài khoản, hotline, khung `/courts`, landmark đặt sân và tài liệu |
 | 02 · Authentication | Phê duyệt có điều kiện | Layout xác thực, Login, Register, Set Password, gửi lại liên kết và tài liệu |
 | 03 · Court Discovery & Selection | Phê duyệt có điều kiện | `/courts`, lưới theo lịch Admin, chọn ngày và khung giờ |
-| 04 · Booking Experience | Chờ Đinh Nhật Khôi phê duyệt | `/booking`, `/booking/guest`, tóm tắt sân, báo giá, OTP, lỗi và kết quả |
-| 05 · Booking Management & Lookup | Chưa bắt đầu | — |
+| 04 · Booking Experience | Phê duyệt có điều kiện | `/booking`, `/booking/guest`, tóm tắt sân, báo giá, OTP, lỗi và kết quả |
+| 05 · Booking Management & Lookup | Chờ Đinh Nhật Khôi phê duyệt | `/my-bookings`, `/lookup`, chi tiết, hóa đơn, hủy và đổi lịch khách |
 | 06 · Profile & AI Assistant | Chưa bắt đầu | — |
 | 07 · Final Audit & Regression | Chưa bắt đầu | — |
 
@@ -206,6 +206,8 @@ Playwright qua lại 23/23 lượt sau điều chỉnh. Đối chiếu style xá
 
 ## Phase 04 · Member & Guest Booking · 04/12/2026
 
+**Đinh Nhật Khôi phê duyệt có điều kiện phần triển khai UI/UX Phase 04 ngày 04/12/2026 và chỉ ủy quyền Phase 05.** Ba vấn đề trước phát hành gồm yêu cầu OTP lần nữa cho cùng email sau khi gửi thành công, HTTP 409 khi sửa OTP sai và giữ khóa, và xung đột idempotency khi thử lại sau lỗi mạng không rõ kết quả với báo giá đã làm mới. Cả ba cần duyệt riêng về nghiệp vụ.
+
 Phase 04 bắt đầu từ frontend `refactor/ui-refactor`, HEAD `103c9285a799eeb3604efbf66a9bd2ab82c35430`, với thay đổi Phase 03 còn trong working tree. Backend `main` tại `a0b38fc270249679bef9e5e796437497de802b1b` có mục xóa log từ trước. [Trạng thái bắt đầu](../../../Plan/phase-04-2026-12-04/shuttle-vn-frontend-start.txt) · [Phạm vi và kiểm tra](../../../Plan/phase-04-2026-12-04/checks/)
 
 ### Triển khai và công cụ
@@ -233,4 +235,24 @@ Lưới bảo vệ giữ đúng 148 px và 72 px, nhãn “Đã đặt”, sọc
 
 `npm run type-check`, `npm run check:api-error` (17 trường hợp), `npm run build` và `git diff --check` đều qua. `npm run lint` vẫn báo lỗi baseline của `next lint`. Patch UTF-8 gồm cả tệp mới, và được kiểm tra áp dụng ngược trên working tree mà không stage. [Log](../../../Plan/phase-04-2026-12-04/checks/) · [Patch](../../../Plan/phase-04-2026-12-04/phase-04.patch)
 
-Kiểm tra backend thật chỉ gồm GET lưới và chi tiết sân qua cổng 3000. Giao dịch đặt sân, OTP/email, phiên đăng nhập, xác minh CSRF và ghi cơ sở dữ liệu chỉ được mô phỏng trong kiểm tra trình duyệt. QuickBooking hiện chỉ gửi một lần khi còn cùng email. Backend có thể lưu lần nhập OTP sai theo khóa idempotency và trả 409 khi payload đã sửa dùng lại khóa đó. Phase 04 ghi nhận giới hạn này để chủ dự án duyệt riêng. Trình đọc màn hình và cảm ứng vật lý chưa được kiểm tra. [Giới hạn, cách chạy lại và bằng chứng](../../../Plan/phase-04-2026-12-04/README.md)
+Kiểm tra backend thật chỉ gồm GET lưới và chi tiết sân qua cổng 3000. Giao dịch đặt sân, OTP/email, phiên đăng nhập, xác minh CSRF và ghi cơ sở dữ liệu chỉ được mô phỏng trong kiểm tra trình duyệt. Tại lần kiểm tra Phase 04, QuickBooking chỉ gửi một lần khi còn cùng email. Backend khi đó có thể lưu lần nhập OTP sai theo khóa idempotency và trả 409 khi payload đã sửa dùng lại khóa đó. Phase 04 ghi nhận giới hạn này để chủ dự án duyệt riêng. Trình đọc màn hình và cảm ứng vật lý chưa được kiểm tra. [Giới hạn, cách chạy lại và bằng chứng](../../../Plan/phase-04-2026-12-04/README.md)
+
+## Phase 05 · Booking Management & Lookup · 04/12/2026
+
+**Chờ Đinh Nhật Khôi phê duyệt.** Frontend bắt đầu sạch trên `refactor/ui-refactor`, HEAD `9f9df8ec60aca05c9dca4bfe229e8e360c2b1921`. Backend `main` ở `d2f13ad12b8d614919b069838b5aee162ebd4580`, có một mục xóa log từ trước. Thay đổi dừng ở UI khách và hai tài liệu. [Trạng thái Git và patch UTF-8](../../../Plan/phase-05-2026-12-04/scope-check.txt) · [Patch](../../../Plan/phase-05-2026-12-04/phase-05.patch)
+
+### Triển khai
+
+- Figma MCP lấy metadata, biến và ảnh cho lịch sử `3325:478`, tra cứu `3325:490`, hủy/đổi lịch `3325:516`, trạng thái `3325:520`, thông báo `3325:435`, input `3325:126` và báo giá `3325:514`. Giữ thẻ lịch sử 960 px, form tra cứu 560 px, Be Vietnam Pro, Inter, xanh đậm và navy. UI/UX Pro Max chạy tám truy vấn về lọc, thẻ, nhãn, focus, xác nhận và phản hồi. Impeccable 0.1.32 vướng cache. Hướng dẫn được áp dụng thủ công và detector 0.1.27 chạy với 0 phát hiện. [Figma](../../../Plan/phase-05-2026-12-04/figma/) · [UI/UX Pro Max](../../../Plan/phase-05-2026-12-04/ui-ux-pro-max.txt) · [Detector](../../../Plan/phase-05-2026-12-04/impeccable-detect.json)
+- Dãy lọc nguyên khối và chiều rộng tối thiểu của bố cục thẻ cũ được thay bằng bố cục có thể xuống hàng. Baseline đo 484 px ở viewport 320 và 390 px. Thẻ mới tách trạng thái đặt sân và thanh toán, giữ tìm/lọc, thứ tự, 10 đơn mỗi trang và dữ liệu API. Màn hình phân biệt đang tải, chưa có đơn, không khớp bộ lọc và lỗi có thử lại.
+- Hộp thoại khách dùng lại `ModalDialog`, có Escape, focus ban đầu, giới hạn focus và trả focus về nút mở. Chi tiết và hóa đơn dùng endpoint hiện có. Hủy cần thao tác xác nhận, giữ điều kiện, payload và hành vi cache. Biến thể Customer trong `RescheduleBookingModal` hiển thị lịch và giá trước/sau, yêu cầu xác nhận riêng. Giữ báo giá server, `expectedState`, `quoteFingerprint`, quy tắc khóa và nhánh hoàn tiền Staff.
+- Tra cứu giữ GET theo mã và đối chiếu số điện thoại tùy chọn ở frontend. Nhãn phản ánh hợp đồng đang chạy. Kết quả công khai rút gọn dữ liệu hiển thị và bỏ tên khách. Có hướng khôi phục khi lỗi, không tìm thấy, hotline và liên kết về lịch sân.
+
+### Kiểm tra và giới hạn
+
+- Playwright qua 26/26 kịch bản Phase 05 sau khi chạy lại riêng hai lượt 1440 × 900 bị timeout ở sự kiện `load`. Bảy viewport từ 320 × 600 đến 1440 × 900 có chiều rộng tài liệu bằng viewport. Mã và tên sân dài giữ đúng 320 và 390 px. Ở ba viewport desktop, ô tìm bắt đầu tại y=178 px, đơn đầu ở y=238 px, mép dưới nút tra cứu ở y=431 px và mép dưới dialog chi tiết trong viewport. Danh sách 10 đơn cuộn tự nhiên. Form tra cứu ban đầu vừa chiều cao ở cả ba viewport desktop. Hộp thoại đóng bằng Escape, giữ focus bên trong và trả về nút mở. Các nhóm màu đo được từ 4,77 đến 7,69:1. [Manifest](../../../Plan/phase-05-2026-12-04/playwright/interaction-manifest.json) · [Số đo](../../../Plan/phase-05-2026-12-04/playwright/viewport-measurements.json) · [Trợ năng](../../../Plan/phase-05-2026-12-04/playwright/accessibility-results.json) · [Mạng fixture](../../../Plan/phase-05-2026-12-04/playwright/sanitized-network.json)
+- Hồi quy fixture qua 10 ảnh shell/Admin Dashboard/Employee Schedule khớp từng pixel, 13 kịch bản auth, 23 kiểm tra lịch sân và 11 kịch bản đặt sân Phase 04. Liên kết thành công Member và Guest mở đúng tiêu đề của lịch sử và tra cứu. 91/97 ảnh đối chiếu khớp từng pixel. Hai ảnh auth khác 19 và 25 pixel ở mép bo, với chênh lệch màu tối đa 7/255 mỗi kênh. Ba ảnh OTP/giá khác ở vùng nút đếm ngược có từ commit trước Phase 05. Ảnh chờ báo giá khác ở dòng tên sân do trạng thái tải tại thời điểm chụp. Kiểm tra trực tiếp chi tiết Admin, hộp thoại từ chối và hóa đơn Staff qua fixture. [Đối chiếu](../../../Plan/phase-05-2026-12-04/playwright/protected-comparison.json)
+- `npm run type-check`, `npm run check:api-error` với 17 trường hợp, `npm run build` và `git diff --check` qua. `next lint` vẫn lỗi baseline. Cổng 3000 trả 200 cho GET tra cứu và 307 chuyển khách khỏi lịch sử. Phiên đăng nhập thật, ghi backend, gửi OTP/email, trình đọc màn hình và thiết bị thật chưa được kiểm chứng. [Log](../../../Plan/phase-05-2026-12-04/checks/)
+- Hai sửa đổi OTP/idempotency đã có trước Phase 05 ở frontend `9f9df8e` và backend `1cdf083`. Ba tình huống cần kiểm chứng nghiệp vụ riêng trước khi phát hành là gửi lại OTP, sửa OTP sau HTTP 400 và thử lại sau lỗi mạng với báo giá được làm mới. Kịch bản Phase 04 được cập nhật kỳ vọng trong bộ chạy fixture của Phase 05 theo HEAD hiện tại. Launcher ChatWidget cố định có thể che một phần nhãn thanh toán ở 320 px trước khi cuộn. Tiếp tục theo dõi ở Phase 06.
+
+[Tổng hợp và cách tái tạo bằng chứng Phase 05](../../../Plan/phase-05-2026-12-04/README.md)
