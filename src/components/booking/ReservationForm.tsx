@@ -73,6 +73,7 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
   const [email, setEmail] = useState("");
   const [verificationCode, setVerificationCode] = useState("");
   const [codeRequested, setCodeRequested] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
   const [codePending, setCodePending] = useState(false);
   const [codeError, setCodeError] = useState("");
   const [fields, setFields] = useState<Partial<Record<Field, string>>>({});
@@ -98,6 +99,12 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
     if (successCode) successHeading.current?.focus();
   }, [successCode]);
 
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown(current => Math.max(0, current - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
+
   function clearField(field: Field) {
     setFields(current => ({ ...current, [field]: undefined }));
   }
@@ -106,6 +113,7 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
     emailRevision.current++;
     setEmail(value);
     setCodeRequested(false);
+    setResendCooldown(0);
     setCodeError("");
     setVerificationCode("");
     setFields(current => ({ ...current, email: undefined, verificationcode: undefined }));
@@ -113,7 +121,7 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
 
   async function requestCode() {
     const input = form.current?.elements.namedItem("email");
-    if (!email || codeRequested || requestingCode.current || submitting.current ||
+    if (!email || resendCooldown > 0 || requestingCode.current || submitting.current ||
       !(input instanceof HTMLInputElement) || !input.reportValidity()) return;
 
     const revision = emailRevision.current;
@@ -123,7 +131,11 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
     clearField("email");
     try {
       await authService.sendVerificationCode({ email, type: "QuickBooking" });
-      if (emailRevision.current === revision) setCodeRequested(true);
+      if (emailRevision.current === revision) {
+        setCodeRequested(true);
+        setResendCooldown(60);
+        clearField("verificationcode");
+      }
     } catch (cause) {
       if (emailRevision.current === revision) {
         const emailError = getApiFieldErrors(cause).email;
@@ -164,6 +176,9 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
         setReplacement({ quote: nextQuote, previousCost: acceptedQuote.totalCost });
         idempotencyKey.current = null;
         return;
+      }
+      if (response?.status === 400) {
+        idempotencyKey.current = null;
       }
       const apiFields = guest ? getApiFieldErrors(cause) : {};
       setFields(apiFields);
@@ -323,10 +338,14 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
                     />
                     <Button
                       type="button" variant="outline" loading={codePending}
-                      disabled={!email || codeRequested || pending}
+                      disabled={!email || resendCooldown > 0 || pending}
                       onClick={() => void requestCode()}
                     >
-                      {codePending ? "Đang gửi mã…" : codeRequested ? "Đã gửi mã" : "Gửi mã"}
+                      {codePending
+                        ? "Đang gửi mã…"
+                        : codeRequested
+                          ? resendCooldown > 0 ? `Gửi lại (${resendCooldown}s)` : "Gửi lại mã"
+                          : "Gửi mã"}
                     </Button>
                   </div>
                   <p className={styles.hint} id="booking-code-hint" role="status">
