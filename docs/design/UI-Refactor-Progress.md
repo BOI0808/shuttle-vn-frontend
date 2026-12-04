@@ -6,9 +6,9 @@
 | --- | --- | --- |
 | 00 · Discovery, Design Analysis & Baseline | Phê duyệt có điều kiện | `docs/design/UI-Refactor-Context.md`, `docs/design/UI-Refactor-Progress.md` |
 | 01 · Customer UI Foundation | Phê duyệt có điều kiện | Layout khách, điều hướng, tài khoản, hotline, khung `/courts`, landmark đặt sân và tài liệu |
-| 02 · Authentication | Chờ Đinh Nhật Khôi phê duyệt | Layout xác thực, Login, Register, Set Password, gửi lại liên kết và tài liệu |
-| 03 · Court Discovery & Selection | Chưa bắt đầu | — |
-| 04 · Booking Experience | Chưa bắt đầu | — |
+| 02 · Authentication | Phê duyệt có điều kiện | Layout xác thực, Login, Register, Set Password, gửi lại liên kết và tài liệu |
+| 03 · Court Discovery & Selection | Phê duyệt có điều kiện | `/courts`, lưới theo lịch Admin, chọn ngày và khung giờ |
+| 04 · Booking Experience | Chờ Đinh Nhật Khôi phê duyệt | `/booking`, `/booking/guest`, tóm tắt sân, báo giá, OTP, lỗi và kết quả |
 | 05 · Booking Management & Lookup | Chưa bắt đầu | — |
 | 06 · Profile & AI Assistant | Chưa bắt đầu | — |
 | 07 · Final Audit & Regression | Chưa bắt đầu | — |
@@ -145,4 +145,92 @@ Chưa chạy tích hợp backend thật, phiên xác thực thật, xác minh CS
 
 Giảm khoảng đệm dọc, căn khung desktop theo chiều cao khả dụng, đưa nút OTP cạnh email và ghép các trường liên quan của Register ở màn hình rộng. Playwright xác nhận trạng thái ban đầu của cả ba trang vừa viewport ở 1280 × 720, 1366 × 768, 1440 × 900, 768 × 1024, 375 × 812 và 390 × 844. Trang tiếp tục cuộn khi nội dung dài vượt khung, ví dụ Register ở 375 × 667. [Ảnh Register desktop](../../../Plan/phase-02-2026-12-03/viewport-fit/register-1280x720.png) · [Ảnh Register mobile](../../../Plan/phase-02-2026-12-03/viewport-fit/register-375x812.png) · [Số đo](../../../Plan/phase-02-2026-12-03/viewport-fit/measurements.json)
 
-**Phase 02 chờ Đinh Nhật Khôi phê duyệt.**
+**Phase 02 được Đinh Nhật Khôi phê duyệt có điều kiện ngày 04/12/2026.** Chủ dự án ủy quyền riêng Phase 03 và chấp nhận các giới hạn đã ghi về lint, tích hợp thật, fixture và Impeccable.
+
+## Phase 03 · Court Discovery & Selection · 04/12/2026
+
+Frontend bắt đầu ở `refactor/ui-refactor`, HEAD `103c9285a799eeb3604efbf66a9bd2ab82c35430`, cây làm việc sạch và không có tệp chưa theo dõi. Backend ở `a0b38fc270249679bef9e5e796437497de802b1b`, giữ mục xóa log có sẵn. [Trạng thái đầu phiên](../../../Plan/phase-03-2026-12-04/git-starting-state.txt) · [Phạm vi cuối phiên](../../../Plan/phase-03-2026-12-04/scope-check.txt)
+
+### Triển khai
+
+| Tệp | Thay đổi |
+| --- | --- |
+| `src/app/(customer)/courts/CourtsClient.tsx`, `courts.module.css` | Tiêu đề gọn, nút ngày và Hôm nay, nhịp tự cập nhật và container Phase 01. |
+| `src/components/court/CourtGrid.tsx`, `CourtSlotCell.tsx`, `court-selection.module.css` | Biến thể khách dùng bảng native, cột tên cố định, 34 cột giờ, chú giải có biểu tượng và ô giờ trống điều khiển được bằng bàn phím/cảm ứng. Giữ mặc định `readOnly` và `showBookingDetails` cho `/schedule`. |
+| `src/components/court/SlotPopup.tsx` | Hộp thoại native `showModal`, dạng bảng nổi giữa màn hình hoặc panel sát đáy mobile. Gồm sân/ngày/khoảng giờ, 5 mốc thời lượng, báo giá `totalCost`, lỗi và thử lại. Escape đóng và khôi phục focus. |
+| `src/components/ui/CustomDatePicker.tsx` | Biến thể khách có ngày tiếng Việt đầy đủ, chuyển focus vào ngày chọn, nút tháng, nhãn ngày và Escape trả focus. CSS chỉ gắn vào bộ chọn ngày `/courts`. |
+| `src/hooks/useBooking.ts` | `useAllMyBookings` nhận tùy chọn `enabled`, mặc định vẫn là `true`. Customer dùng chính query/key hiện có khi lịch có ô đã đặt để nhận diện đơn của mình qua `bookingId`. |
+| `docs/design/UI-Refactor-Context.md`, `UI-Refactor-Progress.md` | Ghi phê duyệt có điều kiện Phase 02, cập nhật các mục `main`, liên kết giữ chỗ và viewport auth, cùng kết quả Phase 03. |
+
+- **Figma MCP** đọc `3325:442`, `3325:438`, `3325:514`, `3325:520` cùng các node con `3325:835`, `3325:864`, `3325:988`, đối chiếu header `3325:425`, footer `3325:432` và lịch nội bộ `3325:2585`. Frame chính mô tả trạng thái đang tải. Đưa tên trang, bộ ngày, lưới bo 12 px, mốc giờ và cột tên sân vào cùng thứ bậc. Thêm chú giải từ dữ liệu thực, dùng hướng dẫn cuộn trong khu vực lịch và bỏ phần mô tả lặp lại tác vụ. [Ảnh, metadata và biến](../../../Plan/phase-03-2026-12-04/figma/)
+- **UI/UX Pro Max** chạy truy vấn tập trung về đặt chỗ thể thao, lịch/ngày, cuộn ngang, báo giá/lỗi, focus hộp thoại, vùng chạm và biểu tượng trạng thái. Áp dụng ngày theo locale, vùng chạm chính 44 px, giữ ngữ cảnh trong lúc tải, retry tại vị trí lỗi, không cuộn ngang toàn trang và trạng thái phân biệt bằng biểu tượng. Truy vấn Next.js xác nhận giữ phần tương tác trong client component. Kết quả product hướng đến landing cho đội thể thao và không được dùng làm thiết kế cho lịch. [Đầu ra truy vấn](../../../Plan/phase-03-2026-12-04/ui-ux-pro-max.txt)
+- **Impeccable** launcher 0.1.32 báo lỗi quyền cache. Đã đọc `PRODUCT.md`, `DESIGN.md` và áp dụng thủ công hướng dẫn Operate, Craft Floor, bố cục, kiểu chữ, thích nghi responsive, critique, hardening và polish qua ảnh Playwright. Các lượt rà phát hiện tràn ngang từ phần tử ẩn của bảng, ngày bị cắt ở 320 px, khác biệt ngày giữa render máy chủ và trình duyệt, cùng nền/hiệu ứng modal kế thừa. Đã sửa trong phạm vi `/courts`. Detector 0.1.27 thực thi trên `src`, exit 0, còn advisory `animate-bounce` có sẵn trong trợ lý. [Detector](../../../Plan/phase-03-2026-12-04/impeccable-detect.json)
+- **Hợp đồng** giữ `GET courts/grid`, `GET bookings/price-preview`, query keys, refresh 30 giây, toàn bộ trạng thái API, giờ Việt Nam và tham số điều hướng. Giá trên UI lấy từ server. Việc xác nhận xung đột cuối cùng vẫn thuộc luồng đặt sân hiện hành. Lịch cũ được giữ trong lúc refresh hoặc khi refresh lỗi. Lỗi cập nhật khóa lựa chọn đến khi tải lại thành công.
+
+### Viewport và kiểm tra chức năng
+
+| Viewport | Y đầu lưới Guest trước → sau | Chiều cao tài liệu Guest | Mép dưới nút tiếp tục |
+| --- | ---: | ---: | ---: |
+| 320 × 600 | 472 → 371 px | 829 px | 583 px |
+| 375 × 812 | 355 px sau sửa | 813 px | 795 px |
+| 390 × 844 | 355 px sau sửa | 844 px | 827 px |
+| 768 × 1024 | 269 px sau sửa | 1024 px | 662,5 px |
+| 1280 × 720 | 408 → 269 px | 720 px | 510,5 px |
+| 1366 × 768 | 408 → 269 px | 768 px | 534,5 px |
+| 1440 × 900 | 269 px sau sửa | 900 px | 600,5 px |
+
+Guest và Customer đều có chiều rộng tài liệu bằng viewport ở cả bảy kích thước. Hộp thoại và CTA nằm trong viewport khi mở trong các ảnh đo. Ở 768 px, chú giải Customer thêm một hàng do có mục “Đơn của bạn”. Ở 320 px vẫn cuộn dọc tự nhiên để xem đủ sân. Hai ảnh laptop dùng bản production cục bộ. [1280 × 720](../../../Plan/phase-03-2026-12-04/playwright/after/guest-1280x720.png) · [1366 × 768](../../../Plan/phase-03-2026-12-04/playwright/after/customer-1366x768-selection.png) · [Số đo đầy đủ](../../../Plan/phase-03-2026-12-04/playwright/viewport-measurements.json)
+
+- Playwright qua 23/23 lượt trên Edge 158.0.4370.45, gồm 14 lượt chụp Guest/Customer và 9 kịch bản tương tác. Dùng locale `vi-VN`, giờ Việt Nam cố định và reduced motion. Đã thử đổi ngày/tháng, ngày quá khứ, Hôm nay, 34 cột, tên dài, đủ 5 trạng thái, vuốt rồi chạm ô ở 320 px, tải, rỗng, lỗi và thử lại. Kiểm tra nhịp cập nhật, dữ liệu cũ trong lúc tải lại, xung đột khi đang chọn và khóa tiếp tục khi báo giá lỗi hoặc thiếu giờ liền kề. Guest và Customer vào đúng route với đủ `courtId`, `date`, `startTime`, `endTime`. Không có exception JavaScript. Mạng ghi 401 của Guest và các phản hồi 503 giả lập cho lịch/báo giá. [Manifest](../../../Plan/phase-03-2026-12-04/playwright/interaction-manifest.json)
+- Kiểm tra một `main` và một `h1`, Tab, vòng focus hộp thoại, Escape, tên theo sân/giờ/trạng thái, ô bấm tối thiểu 44 px, cuộn ngang cục bộ và ngày/giờ Việt Nam khi trình duyệt dùng múi giờ Los Angeles. Tương phản đo được cho tiêu đề hộp thoại là 13,55:1, CTA 6,99:1 và biểu tượng trống/đã đặt/đơn của bạn từ 6,28:1 đến 6,99:1. Kiểm tra này bao phủ các tiêu chí đã ghi. [Kết quả khả năng truy cập](../../../Plan/phase-03-2026-12-04/playwright/accessibility-results.json) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+
+### Hồi quy giao diện bảo vệ
+
+- Admin Dashboard và Employee Schedule desktop/mobile khớp pixel với bốn ảnh Phase 02. Kiểm tra bổ sung `/schedule` cho Employee và Admin tại hai kích thước xác nhận 34 cột, ô booked có tooltip giờ, không mở hộp đặt sân khi bấm ô booked, đổi tháng/ngày và tự làm mới. Ảnh so sánh dùng fixture Phase 02 gốc. Kiểm tra tương tác dùng fixture `HH:mm` đúng hợp đồng.
+- Bộ chọn ngày mặc định qua kiểm tra tại `/statistics`, `/all-bookings`, `/audits`, hộp xác nhận `/booking-requests` và hộp đổi lịch `/my-bookings`. Khung khách giữ điều hướng, menu tài khoản và Escape trả focus. Sáu vùng header khớp pixel. Các crop footer lệch 1.859–1.958 pixel trong vùng chữ do ảnh cũ khử răng cưa xám và ảnh mới thể hiện màu subpixel ở mép glyph. Đã đối chiếu vị trí, nội dung và liên kết giờ Việt Nam/hotline. [Đối chiếu pixel](../../../Plan/phase-03-2026-12-04/playwright/protected-comparison.json) · [Phóng đại footer](../../../Plan/phase-03-2026-12-04/playwright/footer-raster.png) · [Tương tác bảo vệ](../../../Plan/phase-03-2026-12-04/playwright/protected-interactions.json)
+- `/login`, `/register`, `/set-password` khớp 6/6 ảnh Phase 02 **sau điều chỉnh viewport** ở 1280 × 720 và 375 × 812. Chạy lại 32 phép đo chiều cao, tất cả mốc bắt buộc đạt. Chạy lại 13 kịch bản auth và 12 lượt chụp fixture. [Số đo auth](../../../Plan/phase-03-2026-12-04/playwright/auth/measurements.json) · [Kịch bản auth](../../../Plan/phase-03-2026-12-04/playwright/auth/interactions/interaction-manifest.json)
+
+### Kiểm tra kỹ thuật và giới hạn
+
+`npm run type-check`, `npm run check:api-error` (17 trường hợp), `npm run build` với Next.js 16.3.8 và `git diff --check` đều qua. `npm run lint` giữ lỗi baseline do script gọi `next lint`. Patch UTF-8 có đủ hai module CSS mới. Toàn bộ thay đổi nằm ở frontend và tài liệu Phase 03. Mã backend, dependency, auth, shell và tuyến đặt sân giữ nguyên. [Log kiểm tra](../../../Plan/phase-03-2026-12-04/checks/) · [Patch](../../../Plan/phase-03-2026-12-04/phase-03.patch)
+
+Chưa xác minh phiên đăng nhập thật, giao dịch đặt sân, gửi OTP/email thật, trình đọc màn hình hoặc cảm ứng trên thiết bị vật lý. Bộ kiểm tra tương tác dùng fixture loopback. Phần đối chiếu bên dưới có thêm kiểm tra GET lịch qua frontend cổng 3000 và backend local. Impeccable 0.1.32 vẫn vướng quyền cache. Ngữ cảnh thiết kế của detector 0.1.27 được đọc và áp dụng thủ công. [Tổng hợp bằng chứng và cách chạy lại](../../../Plan/phase-03-2026-12-04/README.md)
+
+### Điều chỉnh theo lịch sân Admin
+
+Chủ dự án yêu cầu dùng lịch sân Admin làm mẫu cho lưới khách. Hai route dùng chung hàng tiêu đề có ngày và nhịp cập nhật, cột giờ 72 px, kiểu ô trống, nhãn “Đã đặt”, nền sọc và chú giải cuối bảng. Cột tên sân trên desktop dùng 148 px như Admin. Bản khách vẫn có cột tên hẹp hơn trên mobile, ô trống là nút có nhãn, và đơn của mình có chữ “Của bạn”. Dữ liệu, báo giá và luồng đặt sân giữ nguyên. Ảnh và số đo ở phần trước ghi lại lượt triển khai ban đầu. [Bằng chứng bản điều chỉnh](../../../Plan/phase-03-2026-12-04/admin-grid/)
+
+Playwright qua lại 23/23 lượt sau điều chỉnh. Đối chiếu style xác nhận kích thước cột, header, ô trống, ô đã đặt và nền sọc khớp Admin. Bốn ảnh Admin/Employee khớp ngoài vùng nút TanStack Query Devtools giữa các bản dev và production. Lượt đọc thật trên `localhost:3000/courts` nhận HTTP 200 và hiển thị một sân với 34 khung giờ ngày 04/12/2026. TypeScript, kiểm tra lỗi API, build và kiểm tra patch đều qua. [Manifest](../../../Plan/phase-03-2026-12-04/admin-grid/localhost-verification/interaction-manifest.json) · [Ảnh cổng 3000](../../../Plan/phase-03-2026-12-04/admin-grid/courts-port-3000.png)
+
+**Phase 03 được Đinh Nhật Khôi phê duyệt có điều kiện ngày 04/12/2026.** Bản lưới theo lịch Admin là chuẩn để đối chiếu các phase tiếp theo. [Ảnh cổng 3000](../../../Plan/phase-03-2026-12-04/admin-grid/courts-port-3000.png) · [Thông số lưới](../../../Plan/phase-03-2026-12-04/admin-grid/shared-grid-results.json) · [Tương tác](../../../Plan/phase-03-2026-12-04/admin-grid/localhost-verification/) · [Đối chiếu nội bộ](../../../Plan/phase-03-2026-12-04/admin-grid/protected-comparison.json)
+
+## Phase 04 · Member & Guest Booking · 04/12/2026
+
+Phase 04 bắt đầu từ frontend `refactor/ui-refactor`, HEAD `103c9285a799eeb3604efbf66a9bd2ab82c35430`, với thay đổi Phase 03 còn trong working tree. Backend `main` tại `a0b38fc270249679bef9e5e796437497de802b1b` có mục xóa log từ trước. [Trạng thái bắt đầu](../../../Plan/phase-04-2026-12-04/shuttle-vn-frontend-start.txt) · [Phạm vi và kiểm tra](../../../Plan/phase-04-2026-12-04/checks/)
+
+### Triển khai và công cụ
+
+- Bốn tệp route và client trong `src/app/(customer)/booking` dùng bố cục chung và fallback Suspense với một `h1`. `ReservationForm.tsx` hiển thị tên sân từ endpoint công khai, ngày tiếng Việt, giờ, thời lượng, mức giá theo từng khoảng do API cung cấp và tổng tiền. Thêm `BookingLoading.tsx` và `reservation.module.css` cho riêng hai route.
+- Figma MCP lấy design context và ảnh của Member `3325:454`, Guest `3325:466`, giá đổi `3325:854`, khung giờ xung đột `3325:864`, OTP `3325:874`, kết quả `3325:888`, trạng thái route `3325:995`, thông báo `3325:435` và input `3325:129/136/139`. Hai cột giữ phân cấp của Figma desktop. Mobile đặt tóm tắt trước liên hệ. Lỗi và nội dung động được đặt cạnh thao tác tương ứng. [Ảnh, metadata và biến](../../../Plan/phase-04-2026-12-04/figma/)
+- UI/UX Pro Max chạy tám truy vấn UX. Áp dụng nhãn rõ ràng, giữ trường sau lỗi, cho dán OTP, thông báo bất đồng bộ, vùng chạm 44 px và bảo vệ khi gửi. Impeccable 0.1.32 vướng quyền cache. Hướng dẫn thiết kế được áp dụng thủ công theo ngữ cảnh dự án. Detector 0.1.27 chạy trực tiếp trên tệp Phase 04 và trả về 0 phát hiện. [UI/UX Pro Max](../../../Plan/phase-04-2026-12-04/ui-ux-pro-max.txt) · [Impeccable](../../../Plan/phase-04-2026-12-04/impeccable-detect.json)
+- Báo giá phải có `totalCost` hữu hạn, không âm và `quoteFingerprint` có giá trị. HTTP 409 có báo giá hợp lệ yêu cầu xác nhận riêng. Tạo đơn dùng lại khóa sau lỗi mạng thông thường và tạo khóa mới khi chấp nhận báo giá thay thế. Cả hai route giữ hooks, request body và cache hiện có. Guest gửi đúng loại `QuickBooking`; đổi email xóa mã và bỏ qua phản hồi xác minh đến muộn. Trang kết quả chỉ mở sau phản hồi tạo đơn thành công, với mã đơn và liên kết `/lookup` hoặc `/my-bookings`.
+
+### Kiểm chứng
+
+| Viewport | Chiều cao tài liệu Member / Guest | Mép dưới CTA Member / Guest |
+| --- | ---: | ---: |
+| 320 × 600 | 820 / 1175 px | 710 / 1065 px |
+| 375 × 812 | 812 / 1133 px | 686 / 1023 px |
+| 390 × 844 | 844 / 1133 px | 666 / 1023 px |
+| 768 × 1024 | 1024 / 1024 px | 371 / 598 px |
+| 1280 × 720 | 720 / 720 px | 380 / 607 px |
+| 1366 × 768 | 768 / 768 px | 380 / 607 px |
+| 1440 × 900 | 900 / 900 px | 380 / 607 px |
+
+Playwright fixture qua 14 lượt đo, 11 kịch bản đặt sân và kiểm tra CTA ở 320 px khi lỗi dài. Tất cả viewport có chiều rộng tài liệu bằng viewport, với một `main` và một `h1`. OTP và nút xác nhận cao 44 px. Đã kiểm tra trạng thái Suspense, khách bị chuyển khỏi route Member, lựa chọn thiếu/sai, báo giá đang tải/lỗi/thử lại, tên sân dự phòng, payload Member và Guest, khóa idempotency, gửi trùng, OTP có số 0 ở đầu khi dán, đổi email đang gửi mã, OTP sai/hết hạn, 409 liên tiếp, xác nhận rõ ràng, focus, reduced motion và điều hướng sau thành công. Dùng Edge, dữ liệu fixture, ngày cố định, locale `vi-VN` và múi giờ `Asia/Ho_Chi_Minh`. [Tổng quan ảnh](../../../Plan/phase-04-2026-12-04/screenshot-overview.png) · [Số đo](../../../Plan/phase-04-2026-12-04/playwright/viewport-measurements.json) · [Manifest](../../../Plan/phase-04-2026-12-04/playwright/interaction-manifest.json) · [Mạng đã lược thông tin nhạy cảm](../../../Plan/phase-04-2026-12-04/playwright/sanitized-network.json)
+
+Lưới bảo vệ giữ đúng 148 px và 72 px, nhãn “Đã đặt”, sọc, chú giải cuối bảng và trạng thái “Của bạn”. Bộ Phase 03 qua 23/23 lượt, gồm bộ chọn ngày, SlotPopup, đổi thời lượng, báo giá và điều hướng từ lịch với đủ bốn tham số cho Guest/Customer. Dashboard Admin, Schedule Employee và ảnh lưới khách khớp 10/10 ảnh baseline Phase 03 theo từng pixel. Menu tài khoản trả focus khi bấm Escape. Login, Register và Set Password qua 12 lượt chụp và 13 kịch bản cũ. [Lịch sân](../../../Plan/phase-04-2026-12-04/playwright/courts/interaction-manifest.json) · [Đối chiếu ảnh](../../../Plan/phase-04-2026-12-04/playwright/protected-comparison.json) · [Kích thước và menu](../../../Plan/phase-04-2026-12-04/playwright/protected-details.json) · [Auth](../../../Plan/phase-04-2026-12-04/playwright/auth/interaction-manifest.json)
+
+`npm run type-check`, `npm run check:api-error` (17 trường hợp), `npm run build` và `git diff --check` đều qua. `npm run lint` vẫn báo lỗi baseline của `next lint`. Patch UTF-8 gồm cả tệp mới, và được kiểm tra áp dụng ngược trên working tree mà không stage. [Log](../../../Plan/phase-04-2026-12-04/checks/) · [Patch](../../../Plan/phase-04-2026-12-04/phase-04.patch)
+
+Kiểm tra backend thật chỉ gồm GET lưới và chi tiết sân qua cổng 3000. Giao dịch đặt sân, OTP/email, phiên đăng nhập, xác minh CSRF và ghi cơ sở dữ liệu chỉ được mô phỏng trong kiểm tra trình duyệt. QuickBooking hiện chỉ gửi một lần khi còn cùng email. Backend có thể lưu lần nhập OTP sai theo khóa idempotency và trả 409 khi payload đã sửa dùng lại khóa đó. Phase 04 ghi nhận giới hạn này để chủ dự án duyệt riêng. Trình đọc màn hình và cảm ứng vật lý chưa được kiểm tra. [Giới hạn, cách chạy lại và bằng chứng](../../../Plan/phase-04-2026-12-04/README.md)

@@ -43,10 +43,11 @@ export function useMyBookings(params?: PaginationParams) {
   });
 }
 
-export function useAllMyBookings() {
+export function useAllMyBookings(enabled = true) {
   return useQuery({
     queryKey: [...QUERY_KEYS.myBookings, "all"],
     queryFn: () => bookingService.getAllMyBookings(),
+    enabled,
   });
 }
 

@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
+import { DAY_OF_WEEK_LABEL } from "@/config/app";
+import { getTodayVN } from "@/utils";
 
 interface CustomDatePickerProps {
   id?: string;
@@ -12,6 +14,7 @@ interface CustomDatePickerProps {
   disabled?: boolean;
   fullWidth?: boolean;
   placement?: "bottom" | "top";
+  variant?: "customer";
 }
 
 const DAYS_OF_WEEK = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
@@ -21,11 +24,13 @@ function pad(n: number) {
   return String(n).padStart(2, "0");
 }
 
-function formatDateDisplay(dateStr: string) {
+function formatDateDisplay(dateStr: string, longWeekday = false) {
   if (!dateStr) return "";
   const d = new Date(dateStr + "T00:00:00");
   if (Number.isNaN(d.getTime())) return "";
-  const dayName = DAYS_OF_WEEK_FULL[d.getDay()];
+  const dayName = longWeekday
+    ? DAY_OF_WEEK_LABEL[d.getDay() as keyof typeof DAY_OF_WEEK_LABEL]
+    : DAYS_OF_WEEK_FULL[d.getDay()];
   return `${dayName}, ${pad(d.getDate())}/${pad(
     d.getMonth() + 1
   )}/${d.getFullYear()}`;
@@ -41,9 +46,14 @@ export function CustomDatePicker({
   disabled = false,
   fullWidth = false,
   placement = "bottom",
+  variant,
 }: CustomDatePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const calendarRef = useRef<HTMLDivElement>(null);
+  const calendarId = useId();
+  const customer = variant === "customer";
 
   const initialDate = value ? new Date(value + "T00:00:00") : new Date();
   const [viewYear, setViewYear] = useState(initialDate.getFullYear());
@@ -61,6 +71,9 @@ export function CustomDatePicker({
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
         setIsOpen(false);
+        if (customer && calendarRef.current?.contains(document.activeElement)) {
+          triggerRef.current?.focus();
+        }
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -69,7 +82,13 @@ export function CustomDatePicker({
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [customer]);
+
+  useEffect(() => {
+    if (customer && isOpen) {
+      calendarRef.current?.querySelector<HTMLButtonElement>("[aria-pressed='true'], [aria-current='date']")?.focus();
+    }
+  }, [customer, isOpen]);
 
   useEffect(() => {
     if (!value) return;
@@ -110,14 +129,19 @@ export function CustomDatePicker({
   );
   const currentDays = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
+  const closeCalendar = () => {
+    setIsOpen(false);
+    if (customer) triggerRef.current?.focus();
+  };
+
   const handleSelectDay = (day: number) => {
     const selected = `${viewYear}-${pad(viewMonth + 1)}-${pad(day)}`;
     onChange(selected);
-    setIsOpen(false);
+    closeCalendar();
   };
 
   const selectToday = () => {
-    const today = new Date();
+    const today = customer ? new Date(`${getTodayVN()}T00:00:00`) : new Date();
     setViewYear(today.getFullYear());
     setViewMonth(today.getMonth());
     onChange(
@@ -125,27 +149,37 @@ export function CustomDatePicker({
         today.getDate()
       )}`
     );
-    setIsOpen(false);
+    closeCalendar();
   };
 
-  const todayStr = (() => {
+  const todayStr = customer ? getTodayVN() : (() => {
     const t = new Date();
     return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
   })();
 
-  const displayText = formatDateDisplay(value);
+  const displayText = formatDateDisplay(value, customer);
 
   return (
     <div ref={containerRef} className={className}>
       <button
+        ref={triggerRef}
         id={id}
         type="button"
         disabled={disabled}
         onClick={() => {
-          if (!disabled) setIsOpen(!isOpen);
+          if (!disabled) {
+            if (customer && !isOpen && value) {
+              const selected = new Date(`${value}T00:00:00`);
+              setViewYear(selected.getFullYear());
+              setViewMonth(selected.getMonth());
+            }
+            setIsOpen(!isOpen);
+          }
         }}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
+        aria-label={customer && displayText ? `Chọn ngày: ${displayText}` : undefined}
+        aria-controls={customer && isOpen ? calendarId : undefined}
         className={`flex h-[44px] items-center gap-2.5 rounded-[8px] border border-line bg-white px-3.5 font-sans text-[14px] font-medium leading-[20px] text-ink shadow-xs transition-colors hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:bg-surface-soft disabled:text-ink-muted cursor-pointer ${
           fullWidth ? "w-full justify-between" : ""
         }`}
@@ -172,16 +206,21 @@ export function CustomDatePicker({
 
       {isOpen && (
         <div
+          ref={calendarRef}
+          id={customer ? calendarId : undefined}
           role="dialog"
           aria-label="Chọn ngày"
-          data-admin-motion="calendar"
+          data-admin-motion={customer ? undefined : "calendar"}
+          onBlur={customer ? (event) => {
+            if (event.relatedTarget && !containerRef.current?.contains(event.relatedTarget)) setIsOpen(false);
+          } : undefined}
           data-placement={placement}
           className={`absolute left-0 z-[110] w-[310px] select-none rounded-[12px] border border-line bg-white p-4 shadow-md ${
             placement === "top" ? "bottom-full mb-2" : "top-full mt-2"
           }`}
         >
           <div className="mb-3 flex items-center justify-between px-1">
-            <span className="font-display text-[15px] font-medium text-ink">
+            <span aria-live={customer ? "polite" : undefined} className="font-display text-[15px] font-medium text-ink">
               Tháng {viewMonth + 1}, {viewYear}
             </span>
             <div className="flex items-center gap-1">
@@ -241,6 +280,9 @@ export function CustomDatePicker({
                   key={d}
                   type="button"
                   onClick={() => handleSelectDay(d)}
+                  aria-label={customer ? formatDateDisplay(currentStr, true) : undefined}
+                  aria-pressed={customer ? isSelected : undefined}
+                  aria-current={customer && isToday ? "date" : undefined}
                   className={`mx-auto flex size-8 items-center justify-center rounded-[8px] font-sans text-[12px] transition-colors cursor-pointer tabular-nums ${
                     isSelected
                       ? "bg-brand-strong font-semibold text-white"
@@ -269,7 +311,7 @@ export function CustomDatePicker({
                   type="button"
                   onClick={() => {
                     onChange("");
-                    setIsOpen(false);
+                    closeCalendar();
                   }}
                   className="text-ink-secondary hover:text-ink cursor-pointer"
                 >
@@ -278,7 +320,7 @@ export function CustomDatePicker({
               ) : null}
               <button
                 type="button"
-                onClick={() => setIsOpen(false)}
+                onClick={closeCalendar}
                 className="text-ink-secondary hover:text-ink cursor-pointer"
               >
                 Đóng

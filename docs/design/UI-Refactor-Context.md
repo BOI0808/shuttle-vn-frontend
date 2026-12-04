@@ -1,6 +1,6 @@
 # Bối cảnh refactor giao diện ShuttleVN
 
-Phase 00 được phê duyệt có điều kiện ngày 03/12/2026. Phạm vi được ủy quyền tiếp theo là Phase 01. [Tiến độ và bằng chứng](UI-Refactor-Progress.md)
+Phase 00 và Phase 01 được phê duyệt có điều kiện ngày 03/12/2026. Phase 02 và Phase 03 được phê duyệt có điều kiện ngày 04/12/2026. Bản Phase 03 đã duyệt dùng lịch sân Admin làm chuẩn. Phase 04 chờ chủ dự án phê duyệt. [Tiến độ và bằng chứng](UI-Refactor-Progress.md)
 
 ShuttleVN phục vụ một cơ sở cầu lông. Khách vãng lai xem lịch, đặt sân qua mã xác minh email và tra cứu đơn. Thành viên có thêm lịch sử, thao tác trên đơn đủ điều kiện và hồ sơ. Admin và Employee dùng chung giao diện vận hành đã duyệt.
 
@@ -12,7 +12,7 @@ Figma MCP đọc canvas `0:1`, lấy design context cho lịch sân khách, ản
 
 | Phạm vi | Node kiểm chứng qua MCP |
 | --- | --- |
-| Nền tảng | Thư viện `3314:39` · Điều hướng khách `3325:425` · Footer `3325:432` · Thông báo `3325:435` · Ô lịch chưa rõ `3325:438` |
+| Nền tảng | Thư viện `3314:39` · Điều hướng khách `3325:425` · Footer `3325:432` · Thông báo `3325:435` · Ô lịch đang tải `3325:438` |
 | Xác thực | Section `3325:112` · Đăng nhập `3325:118`, `3325:119` · Đăng ký `3325:121`, `3325:122` · Đặt mật khẩu `3325:124`, `3325:125` · Input `3325:126` |
 | Khách | Section `3325:113` · Lịch sân `3325:442` · Đặt thành viên `3325:454` · Đặt khách `3325:466` · Lịch sử `3325:478` · Tra cứu `3325:490` · Hồ sơ `3325:502` · Chọn/giá/OTP `3325:514` · Thành công/hủy/đổi `3325:516` · Trợ lý `3325:518` · Trạng thái route `3325:520` |
 | Nội bộ | Dashboard `3314:28` · Vận hành `3325:114`, lịch `3325:2585` · Quản trị `3325:115` · Phản hồi vận hành `3325:116`, bộ lọc `3325:2755` |
@@ -54,7 +54,7 @@ Figma MCP lấy lại design context và ảnh của lịch sân desktop `3325:4
 | `/lookup` · cả hai | `LookupClient`, `BookingLookupForm`, `BookingLookupResult`. Mã và thông tin xác minh, validate, đang tìm, tìm thấy, không tìm thấy và lỗi, hướng dẫn liên hệ/đặt lại. Tra cứu nhanh của staff thuộc giao diện nội bộ. |
 | `/profile` · Customer | `ProfileClient`, `ProfileSidebar`, `ProfileInfoForm`, `ChangePasswordForm`. Xem/sửa/hủy sửa/lưu, ảnh preview cục bộ, tab hồ sơ/bảo mật, độ mạnh mật khẩu, gửi/thành công/lỗi, hộp thoại hướng dẫn liên hệ khi muốn vô hiệu hóa. |
 | Trợ lý · shell khách | `ChatWidget`, `ChatPanel`, `ChatQuickPrompts`, `ChatMessageItem`. Guest/Customer, mở/thu gọn/đóng/xóa hội thoại, nhập/gợi ý, streaming/đang tra cứu, lỗi/thử lại/giới hạn tần suất, reset khi đổi phiên. |
-| `/login` · công khai | `LoginForm`, hiện/ẩn mật khẩu, lỗi trường/sai thông tin/chưa kích hoạt, gửi lại liên kết và cooldown. Điều hướng Customer `/courts`, Employee `/schedule`, Admin `/dashboard`. Quên mật khẩu hiện là liên kết `#`. |
+| `/login` · công khai | `LoginForm`, hiện/ẩn mật khẩu, lỗi trường/sai thông tin/chưa kích hoạt, gửi lại liên kết và cooldown. Điều hướng Customer `/courts`, Employee `/schedule`, Admin `/dashboard`. Phase 02 đã gỡ liên kết giữ chỗ “Quên mật khẩu?”. |
 | `/register` · công khai | `RegisterForm`, thông tin liên hệ/mật khẩu/xác nhận, cấp mã và cooldown, lỗi/trùng email/mã sai hoặc hết hạn, đang gửi, thành công về đăng nhập. |
 | `/set-password` · công khai | `SetPasswordForm`, `ResendSetupLinkButton`. Email/token, bỏ token khỏi thanh địa chỉ sau khi đọc, mật khẩu/xác nhận, đang gửi, lỗi/link hết hạn hoặc thiếu, gửi lại và cooldown, thành công về đăng nhập. |
 
@@ -88,8 +88,8 @@ Critique dùng rubric Impeccable trên source và ảnh Playwright. Engine conte
 | 00 · Discovery | Chốt inventory, node Figma, phạm vi bảo vệ, giới hạn baseline và trạng thái duyệt của chủ dự án. |
 | 01 · Customer UI Foundation | Shell khách, menu/footer và token scoped. Menu mở/đóng và điều hướng bằng bàn phím, giữ luồng Guest/Customer. Lịch sử ở 390 px cho thấy header tài khoản dài và dãy tab có thể tràn ngang. Kiểm tra tên dài, nhãn active, CTA/hotline và reflow. |
 | 02 · Authentication | Dùng header và bố cục xác thực riêng cho ba route. Nghiệm thu một H1 và một `main` mỗi trang, chuyển hướng ba vai trò, OTP, gửi lại liên kết, loại token khỏi URL, autofill, hiện mật khẩu bằng bàn phím và lỗi được liên kết với trường. |
-| 03 · Court Discovery & Selection | Header ảnh hiện đẩy lịch xuống trên mobile. Ưu tiên ngày và giờ trống, tải/lỗi/rỗng, hướng dẫn cuộn, focus và tên ô. Giữ trạng thái, giá/giờ, nhịp làm mới và chế độ `/schedule`. |
-| 04 · Booking Experience | Booking hiện hiển thị ngày ISO, thiếu tên sân trong phần tóm tắt, lồng hai landmark `main` và input Guest chỉ có placeholder. Rõ sân/ngày/giờ/giá, nhãn và lỗi truy cập được. Giữ OTP khách, 409 giá mới, query thiếu, retry/idempotency, thành công và mã đơn. |
+| 03 · Court Discovery & Selection | Đưa ngày, chú giải và lưới lên đầu `/courts`. Chọn thời lượng và xem báo giá từ backend trong hộp thoại truy cập được. Dùng biến thể khách cho lưới/ô và bộ chọn ngày, giữ giao diện mặc định của `/schedule`. |
+| 04 · Booking Experience | Tóm tắt hiển thị tên sân từ API công khai, ngày tiếng Việt, giờ, thời lượng và tổng tiền từ báo giá. Guest có nhãn liên hệ, trạng thái OTP và lỗi gắn với từng trường. Phản hồi 409 có báo giá hợp lệ yêu cầu xác nhận lại. Kết quả thành công có mã đơn và liên kết tra cứu hoặc lịch sử. |
 | 05 · Booking Management & Lookup | Escape không đóng chi tiết inline trong fixture. Kiểm tra Escape, focus ban đầu/trả focus, cuộn/zoom và lỗi chi tiết. Giữ tìm/lọc/phân trang, trạng thái và hóa đơn, hủy/đổi đúng điều kiện, giá mới khi đổi và thông tin xác minh tra cứu. |
 | 06 · Profile & AI Assistant | Hồ sơ fixture có chiều rộng nội dung 523 px ở viewport 390 px. Giữ sửa hồ sơ, ảnh preview cục bộ, đổi mật khẩu và hỗ trợ vô hiệu hóa. Kiểm tra CTA trợ lý, trạng thái đang phản hồi khi giảm chuyển động, bàn phím, thông báo SSE, retry/rate limit và reset theo phiên. |
 | 07 · Final Audit & Regression | Rà desktop/tablet/mobile và 320 CSS px, keyboard/focus, contrast, reduced motion và WCAG. Đối chiếu Admin/Employee cùng fixtures, xác minh với backend test và phiên thật, đối soát package checks với lỗi baseline. |
@@ -106,3 +106,21 @@ Phase 01 được chủ dự án phê duyệt có điều kiện ngày 03/12/202
 - Register giữ trường xác nhận mật khẩu và giới hạn tối thiểu 6 ký tự của schema hiện có. Backend phát OTP sáu chữ số, hiệu lực 5 phút và trả 409 nếu mã trước còn hiệu lực. Nút gửi mã phản hồi trạng thái chờ và hiển thị hướng dẫn dùng mã còn hiệu lực từ lỗi hiện có của API. Tài khoản đăng ký thành công vẫn về `/login`.
 - Set Password giữ email từ liên kết, cách đọc và xóa token bằng `replaceState`, referrer `no-referrer`, giới hạn 8–128 ký tự, xác nhận mật khẩu và chuyển về `/login` khi thành công. Gửi lại liên kết giữ bộ đếm 60 giây sau phản hồi thành công và thời gian `Retry-After` của HTTP 429.
 - Màn hình xác thực dùng chiều cao khả dụng để giảm cuộn. Trên màn hình đủ rộng, Register đặt họ tên và số điện thoại cùng hàng, rồi đặt hai trường mật khẩu cùng hàng. Trên mobile, các trường trở về một cột và nút gửi OTP nằm cạnh email. Các điều khiển vẫn cao tối thiểu 44 px. Trang cuộn tự nhiên khi viewport thấp hoặc thông báo lỗi làm form dài hơn. [Số đo Playwright](../../../Plan/phase-02-2026-12-03/viewport-fit/measurements.json)
+
+## Lịch sân khách trong Phase 03
+
+Figma `3325:442` là frame desktop `/courts` khi đang tải. Component `3325:438` là ô “Unknown” 72 × 56 px với dấu gạch, dùng làm tham chiếu cho phản hồi chờ. `3325:835` trong bảng `3325:514` là hộp chọn thời lượng đang chờ báo giá. `3325:988` trong `3325:520` mô tả tải, rỗng và lỗi dành riêng cho `/courts`. Header `3325:425`, footer `3325:432` và lịch nội bộ `3325:2585` là các mốc đối chiếu. [Ảnh và biến Figma](../../../Plan/phase-03-2026-12-04/figma/)
+
+- Giữ lưới 34 cột theo bước 30 phút, thứ tự sân và cột tên cố định. Theo phản hồi duyệt, lưới khách dùng chung tiêu đề, kiểu ô và chú giải với `/schedule` của Admin. Ô đã đặt có nhãn chữ, ô đóng hoặc quá giờ dùng nền sọc. Tên dài tự xuống hàng, màn hình hẹp cuộn ngang trong bảng. Nút giờ trống có nhãn truy cập và mở hộp chọn thời lượng bằng chuột, cảm ứng hoặc bàn phím. Ngày mặc định và mốc khóa giờ quá khứ theo giờ Việt Nam. [Bản chỉnh theo Admin](../../../Plan/phase-03-2026-12-04/admin-grid/)
+- API lưới trả `AVAILABLE`, `BOOKED` hoặc `CLOSED` cùng `bookingId` cho ô đã đặt. Customer dùng cache và API đơn của chính mình qua `useAllMyBookings` để xác định “Đơn của bạn”. Guest và staff tiếp tục dùng dữ liệu trạng thái sẵn có. Ngày quá khứ có thể xem lịch và khóa đặt sân.
+- Giữ các mốc 60/90/120/150/180 phút, điều kiện trống liên tiếp và luồng vào `/booking` hoặc `/booking/guest`. Hộp thoại mở giữa màn hình desktop và sát đáy mobile. Nút tiếp tục yêu cầu báo giá hợp lệ và thời lượng còn trống. Giá hiển thị lấy từ `totalCost` của `GET bookings/price-preview`. Lỗi có thao tác thử lại. Khi cập nhật lịch, giao diện giữ dữ liệu đã tải và dùng kết quả mới để cập nhật lựa chọn.
+- Lỗi baseline `next lint`, phiên thật và tích hợp backend thật tiếp tục được ghi nhận. Kiểm tra hình ảnh và tương tác dùng fixture. Launcher Impeccable 0.1.32 còn bị chặn quyền cache. Detector 0.1.27 chạy với ngữ cảnh thiết kế đọc thủ công. [Bằng chứng Phase 03](../../../Plan/phase-03-2026-12-04/README.md)
+
+## Giao diện đặt sân trong Phase 04
+
+Hai route đặt sân dùng chung `ReservationForm` và landmark `main` của layout khách. Frame Figma `3325:454` đặt thông tin sân bên trái, báo giá bên phải. Frame Guest `3325:466` đặt liên hệ và xác minh bên trái, sân và báo giá bên phải. Màn hình hẹp xếp thông tin sân trước liên hệ. Bố cục thu gọn dùng thẻ viền 12 px, điều khiển 44 px, Be Vietnam Pro, Inter và CTA xanh đậm. [Figma và các trạng thái đã đối chiếu](../../../Plan/phase-04-2026-12-04/figma/)
+
+- `GET /courts/{id}` cấp tên và mô tả sân cho cả hai route. Nếu chi tiết sân tạm thời thiếu, trang hiển thị “Tên sân chưa hiển thị”. Metadata ngày và giờ dùng đúng lựa chọn truyền từ lịch. Định dạng và thời lượng phục vụ hiển thị.
+- Báo giá dùng `totalCost`, `segments` và `quoteFingerprint` trả từ server. Form chờ báo giá hợp lệ trước khi gửi, có nút thử lại khi lỗi. Chỉ phản hồi 409 mang báo giá thay thế hợp lệ mở hành động xác nhận giá mới. Các hook, endpoint, phương thức, tham số, cache và vòng đời `Idempotency-Key` được giữ theo hợp đồng hiện hành.
+- Guest gửi mã `QuickBooking`, nhập một trường text hỗ trợ dán và bàn phím số. Đổi email xóa mã, đặt lại trạng thái gửi và bỏ qua phản hồi đến muộn của địa chỉ trước. API đặt sân xác minh mã trong lúc tạo đơn. Sau khi gửi thành công, khách giữ mã đơn để tra cứu, còn thành viên mở lịch sử.
+- Giới hạn có sẵn của QuickBooking gồm luồng giao diện chỉ gửi một mã cho địa chỉ hiện tại và khả năng 409 khi sửa OTP sai trên cùng khóa idempotency. Chi tiết về xử lý backend, bằng chứng và phạm vi kiểm thử nằm trong bàn giao Phase 04. [Bằng chứng và giới hạn](../../../Plan/phase-04-2026-12-04/README.md)
