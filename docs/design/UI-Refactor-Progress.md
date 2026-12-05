@@ -9,8 +9,8 @@
 | 02 · Authentication | Phê duyệt có điều kiện | Layout xác thực, Login, Register, Set Password, gửi lại liên kết và tài liệu |
 | 03 · Court Discovery & Selection | Phê duyệt có điều kiện | `/courts`, lưới theo lịch Admin, chọn ngày và khung giờ |
 | 04 · Booking Experience | Phê duyệt có điều kiện | `/booking`, `/booking/guest`, tóm tắt sân, báo giá, OTP, lỗi và kết quả |
-| 05 · Booking Management & Lookup | Chờ Đinh Nhật Khôi phê duyệt | `/my-bookings`, `/lookup`, chi tiết, hóa đơn, hủy và đổi lịch khách |
-| 06 · Profile & AI Assistant | Chưa bắt đầu | — |
+| 05 · Booking Management & Lookup | Phê duyệt UI/UX có điều kiện | `/my-bookings`, `/lookup`, chi tiết, hóa đơn, hủy và đổi lịch khách |
+| 06 · Profile & AI Assistant | Chờ Đinh Nhật Khôi phê duyệt | `/profile`, trợ lý và vị trí nút mở trong thanh điều hướng khách |
 | 07 · Final Audit & Regression | Chưa bắt đầu | — |
 
 ## Git lúc bắt đầu
@@ -239,7 +239,7 @@ Kiểm tra backend thật chỉ gồm GET lưới và chi tiết sân qua cổng
 
 ## Phase 05 · Booking Management & Lookup · 04/12/2026
 
-**Chờ Đinh Nhật Khôi phê duyệt.** Frontend bắt đầu sạch trên `refactor/ui-refactor`, HEAD `9f9df8ec60aca05c9dca4bfe229e8e360c2b1921`. Backend `main` ở `d2f13ad12b8d614919b069838b5aee162ebd4580`, có một mục xóa log từ trước. Thay đổi dừng ở UI khách và hai tài liệu. [Trạng thái Git và patch UTF-8](../../../Plan/phase-05-2026-12-04/scope-check.txt) · [Patch](../../../Plan/phase-05-2026-12-04/phase-05.patch)
+**Đinh Nhật Khôi phê duyệt có điều kiện phần UI/UX ngày 05/12/2026 và chỉ ủy quyền Phase 06.** Frontend bắt đầu Phase 05 sạch trên `refactor/ui-refactor`, HEAD `9f9df8ec60aca05c9dca4bfe229e8e360c2b1921`. Backend `main` ở `d2f13ad12b8d614919b069838b5aee162ebd4580`, có một mục xóa log từ trước. [Trạng thái Git và patch UTF-8](../../../Plan/phase-05-2026-12-04/scope-check.txt) · [Patch](../../../Plan/phase-05-2026-12-04/phase-05.patch)
 
 ### Triển khai
 
@@ -256,3 +256,27 @@ Kiểm tra backend thật chỉ gồm GET lưới và chi tiết sân qua cổng
 - Hai sửa đổi OTP/idempotency đã có trước Phase 05 ở frontend `9f9df8e` và backend `1cdf083`. Ba tình huống cần kiểm chứng nghiệp vụ riêng trước khi phát hành là gửi lại OTP, sửa OTP sau HTTP 400 và thử lại sau lỗi mạng với báo giá được làm mới. Kịch bản Phase 04 được cập nhật kỳ vọng trong bộ chạy fixture của Phase 05 theo HEAD hiện tại. Launcher ChatWidget cố định có thể che một phần nhãn thanh toán ở 320 px trước khi cuộn. Tiếp tục theo dõi ở Phase 06.
 
 [Tổng hợp và cách tái tạo bằng chứng Phase 05](../../../Plan/phase-05-2026-12-04/README.md)
+
+### Các việc xác minh riêng trước phát hành
+
+- Kiểm tra lại gửi OTP cho cùng email sau cooldown và sửa mã sau HTTP 400 trên môi trường an toàn. Giữ riêng việc rà idempotency khi yêu cầu chưa rõ kết quả gặp báo giá mới. Hai sửa đổi trước Phase 05 nằm ở frontend `9f9df8e` và backend `1cdf083`.
+- Bằng chứng Phase 05 ghi nhận tra cứu theo mã trước khi đối chiếu số điện thoại tùy chọn ở trình duyệt. Việc ẩn thông tin cá nhân ở UI không thiết lập quyền truy cập phía máy chủ. Trước Phase 06, frontend `dcbe5b3` và backend `c439351` đã chuyển sang yêu cầu thông tin liên hệ, DTO công khai rút gọn và giới hạn tần suất tại API. Cần xác minh riêng đối chiếu đúng/sai, dữ liệu trả về và giới hạn tần suất trong tích hợp an toàn.
+- Phiên xác thực thật, CSRF ở máy chủ và thao tác ghi thật tiếp tục cần kiểm tra tích hợp. Lỗi `next lint` và quyền cache Impeccable 0.1.32 là giới hạn công cụ đã ghi nhận.
+
+## Phase 06 · Hồ sơ và trợ lý AI · 05/12/2026
+
+**Chờ Đinh Nhật Khôi phê duyệt.** Frontend bắt đầu sạch ở `dcbe5b34af5e8c9cb3a43cf3268af1a1350cff19`. Backend `main` ở `c43935120a6d290a09b2f5b16e874afe8d589bb8` có sẵn một mục xóa log. Trạng thái backend đầu và cuối phiên trùng nhau. [Phạm vi và patch](../../../Plan/phase-06-2026-12-05/scope-check.txt)
+
+### Triển khai
+
+- Figma MCP trả metadata, design context, biến và ảnh của `3325:502` hồ sơ, `3325:518` trợ lý, `3325:520` trạng thái, `3325:435` thông báo, `3325:126` input và `3325:425` điều hướng. Giữ khung hồ sơ 960 px, panel trợ lý 440 px, Be Vietnam Pro, Inter, nút xanh đậm và thẻ trắng có viền. Hồ sơ giữ tab và số liệu hiện có. Dùng quy tắc frontend và backend thực tế cho số điện thoại và mật khẩu. [Figma](../../../Plan/phase-06-2026-12-05/figma/)
+- `/profile` co theo viewport, có một `h1` và một `main`. Tên, email và số điện thoại dài xuống hàng. Thống kê phân biệt tải, lỗi và giá trị 0, giữ query và phép cộng chi phí các đơn Completed. Ảnh đại diện xem trước cục bộ với hướng dẫn rõ. Rà thấy nhánh vô hiệu hóa tài khoản không có lối mở và chưa có API, nên gỡ mã giữ chỗ. Form dùng mẫu `AuthField` Phase 02, giữ payload, validation, ánh xạ lỗi và cập nhật auth store từ phản hồi máy chủ.
+- Nút trợ lý chuyển từ góc cố định lên header khách, giữ vùng chạm tối thiểu 44 px. Panel nổi không modal giữ header, lịch sử cuộn và composer, dùng `dvh`, safe area cùng điều chỉnh visual viewport khi composer có focus. Tab hoạt động ngoài panel. Escape trong panel thu gọn và trả focus. Đóng xóa hội thoại. Đổi tài khoản hoặc đăng xuất đóng phiên trợ lý và hủy stream đang chạy. Bỏ `animate-bounce`, hiển thị trạng thái bằng chữ và chỉ thông báo các mốc khi stream.
+- UI/UX Pro Max chạy truy vấn về vùng chạm, form, quản lý mật khẩu, bàn phím, z-index, viewport, streaming và khôi phục lỗi. Impeccable 0.1.32 báo lỗi cache một lần. Đọc ngữ cảnh và dùng thủ công Operate, Craft Floor, kiểu chữ, adapt, critique, audit, hardening và polish. Detector 0.1.27 thực thi với 0 phát hiện. [Đầu ra truy vấn](../../../Plan/phase-06-2026-12-05/ui-ux-pro-max.txt) · [Detector](../../../Plan/phase-06-2026-12-05/impeccable-detect.json)
+
+### Kết quả
+
+- Playwright qua 18/18 kịch bản tương tác và 24/24 lượt chụp, đo và kiểm tra định vị trên bản cuối. Bản trước ghi 523 px ở 320 và 390 px, tăng đến 1461 px với fixture nội dung dài. Bản cuối khớp viewport ở cả hai bề rộng và cả hai fixture. Mép dưới nút lưu và nút đổi mật khẩu đều ở khoảng y=511 px tại 1280 × 720, 1366 × 768 và 1440 × 900. Panel 320 × 600 cao 516 px với mép dưới composer y=581 px. Các cặp màu ngữ nghĩa đo từ 5,88 đến 13,55:1. [Số đo](../../../Plan/phase-06-2026-12-05/playwright/after/viewport-measurements.json) · [Trợ năng](../../../Plan/phase-06-2026-12-05/playwright/interactions/accessibility-results.json) · [Tương phản](../../../Plan/phase-06-2026-12-05/playwright/contrast.json)
+- Hit-test baseline tái hiện nút cũ che tâm nhãn thanh toán ở 320 px và giao với vùng hotline, xác nhận đặt sân ở các vị trí cuộn đã đo. Bản cuối có 0 giao điểm trong mẫu launcher đóng. Kiểm tra thêm ngày, SlotPopup, chi tiết, hóa đơn, hủy, đổi lịch, menu khách, OTP và xác nhận đặt sân bằng fixture. Fixture SSE xác nhận payload, nhiều delta, tool, done, error, giới hạn ký tự/lịch sử, 429 và thời gian chờ, thử lại, timeout, hủy và reset phiên. [Hit-test](../../../Plan/phase-06-2026-12-05/playwright/after/widget-overlap.json) · [Tương tác](../../../Plan/phase-06-2026-12-05/playwright/interactions/interaction-manifest.json) · [Mạng đã lược dữ liệu](../../../Plan/phase-06-2026-12-05/playwright/interactions/sanitized-network.json)
+- Bốn bộ hồi quy shell, auth, lịch sân và đặt sân đều qua. Bảy ảnh nội bộ Admin/Employee khớp từng pixel với Phase 05. Ở 15 ảnh đối chiếu trước–sau của cổng khách, thay đổi chính nằm ở launcher cũ và cụm header mới. Bốn ảnh Guest rộng 375/390 px có thêm 136 pixel sai khác ở mép các nút header. Ba ảnh auth có 20–45 pixel khác ở mép bo so với Phase 05. Nội dung chính của các ảnh khách đối chiếu khớp từng pixel ngoài vùng widget. [Đối chiếu vùng](../../../Plan/phase-06-2026-12-05/playwright/region-comparison.json) · [Bộ hồi quy](../../../Plan/phase-06-2026-12-05/playwright/protected-comparison.json)
+- `npm run type-check`, `npm run check:api-error` (17 trường hợp), `npm run build` và `git diff --check` qua. `next lint` lỗi baseline. Phiên thật, xác minh CSRF phía máy chủ, ghi backend, nhà cung cấp AI, trình đọc màn hình và bàn phím trên thiết bị vật lý chưa được kiểm chứng. Giữ các việc riêng trước phát hành của Phase 05 về OTP, idempotency và quyền tra cứu. [Log và cách chạy lại](../../../Plan/phase-06-2026-12-05/README.md)

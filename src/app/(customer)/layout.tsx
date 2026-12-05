@@ -1,5 +1,4 @@
 import { ReactNode } from "react";
-import { ChatWidget } from "@/components/chatbot/ChatWidget";
 import { CustomerNav } from "@/components/layout/CustomerNav";
 import styles from "@/components/layout/customer.module.css";
 import { HotlineLink } from "@/components/ui/HotlineLink";
@@ -21,7 +20,6 @@ export default function CustomerLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </footer>
-      <ChatWidget />
     </div>
   );
 }

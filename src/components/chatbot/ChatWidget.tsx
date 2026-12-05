@@ -1,69 +1,82 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-
+import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { MessageCircle } from "lucide-react";
 import { ChatPanel } from "@/components/chatbot/ChatPanel";
-
 import { useChat } from "@/hooks/useChat";
 import { useAuthStore } from "@/stores/auth.store";
+import styles from "./chat.module.css";
 
-export function ChatWidget() {
+const PANEL_ID = "shuttlevn-assistant";
+
+export function ChatWidget({ onOpen }: { onOpen: () => void }) {
   const user = useAuthStore((state) => state.user);
   const isLoading = useAuthStore((state) => state.isLoading);
+
+  if (isLoading || (user && user.role !== "Customer")) return null;
+
+  // Remount together with the composer when the authenticated identity changes.
+  return <ChatSession key={user?.accountId ?? "guest"} onOpen={onOpen} />;
+}
+
+function ChatSession({ onOpen }: { onOpen: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
-  const launcherRef = useRef<HTMLButtonElement>(null);
+  const [hasOpened, setHasOpened] = useState(false);
+  const launcher = useRef<HTMLButtonElement>(null);
   const { messages, isStreaming, toolLabel, send, retry, reset } = useChat();
 
-  const accountId = user?.accountId ?? null;
-  const canUseAssistant = !isLoading && (!user || user.role === "Customer");
-
-  useEffect(() => {
-    reset();
-  }, [accountId, reset]);
-
-  const handleToggle = () => setIsOpen((value) => !value);
-
-  const handleMinimize = () => {
+  function minimize() {
     setIsOpen(false);
-    launcherRef.current?.focus();
-  };
+    launcher.current?.focus({ preventScroll: true });
+  }
 
-  const handleClose = () => {
+  function close() {
     reset();
-    setIsOpen(false);
-  };
+    setHasOpened(false);
+    minimize();
+  }
 
-  if (!canUseAssistant) return null;
+  function toggle() {
+    if (isOpen) {
+      minimize();
+      return;
+    }
+
+    onOpen();
+    setHasOpened(true);
+    setIsOpen(true);
+  }
 
   return (
     <>
       <button
-        ref={launcherRef}
+        ref={launcher}
         type="button"
-        onClick={handleToggle}
-        aria-label={isOpen ? "Thu nhỏ trợ lý AI" : "Mở trợ lý AI"}
+        onClick={toggle}
+        aria-label={isOpen ? "Thu gọn trợ lý AI" : "Mở trợ lý AI"}
         aria-expanded={isOpen}
-        className="fixed bottom-16 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg hover:bg-emerald-600"
+        aria-controls={hasOpened ? PANEL_ID : undefined}
+        aria-haspopup="dialog"
+        className={styles.launcher}
       >
-        <span
-          className="material-symbols-outlined text-[28px]"
-          aria-hidden="true"
-        >
-          smart_toy
-        </span>
+        <MessageCircle size={20} aria-hidden="true" />
+        <span>Trợ lý AI</span>
       </button>
-      {isOpen && (
+      {hasOpened && createPortal(
         <ChatPanel
+          id={PANEL_ID}
+          open={isOpen}
           messages={messages}
           isStreaming={isStreaming}
           toolLabel={toolLabel}
           onSend={send}
           onRetry={retry}
-          onMinimize={handleMinimize}
-          onClose={handleClose}
-        />
+          onMinimize={minimize}
+          onClose={close}
+        />,
+        document.body,
       )}
     </>
   );
 }
-

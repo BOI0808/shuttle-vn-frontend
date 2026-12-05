@@ -1,20 +1,19 @@
 "use client";
 
-import { useMemo } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
+import { AuthField } from "@/components/auth/AuthField";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Label } from "@/components/ui/Label";
 import { authService } from "@/services";
 import { getErrorMessage } from "@/utils";
+import styles from "./profile.module.css";
 
 const schema = z
   .object({
-    oldPassword: z.string().min(1, "Mật khẩu hiện tại không đúng"),
+    oldPassword: z.string().min(1, "Nhập mật khẩu hiện tại"),
     newPassword: z.string().min(8, "Mật khẩu mới phải có ít nhất 8 ký tự"),
     confirmPassword: z.string(),
   })
@@ -25,144 +24,84 @@ const schema = z
 
 type FormData = z.infer<typeof schema>;
 
-const STRENGTH_COLORS = ["#ef4444", "#f97316", "#eab308", "#22c55e"];
-const STRENGTH_LABELS = ["Quá yếu", "Yếu", "Trung bình", "Mạnh"];
+const STRENGTH_LABELS = ["Quá yếu", "Quá yếu", "Yếu", "Trung bình", "Mạnh"];
+const EMPTY_PASSWORDS = { oldPassword: "", newPassword: "", confirmPassword: "" };
 
-function calcStrength(pw: string) {
+function calcStrength(password: string) {
   let score = 0;
-  if (pw.length >= 8) score++;
-  if (/[A-Z]/.test(pw)) score++;
-  if (/\d/.test(pw)) score++;
-  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  if (password.length >= 8) score++;
+  if (/[A-Z]/.test(password)) score++;
+  if (/\d/.test(password)) score++;
+  if (/[^A-Za-z0-9]/.test(password)) score++;
   return score;
 }
 
 export function ChangePasswordForm() {
-  const {
-    register,
-    handleSubmit,
-    watch,
-    reset,
-    formState: { errors },
-  } = useForm<FormData>({ resolver: zodResolver(schema) });
+  const submitting = useRef(false);
+  const [revision, setRevision] = useState(0);
+  const { register, handleSubmit, watch, reset, formState: { errors } } =
+    useForm<FormData>({ resolver: zodResolver(schema), defaultValues: EMPTY_PASSWORDS });
 
-  const newPassword = watch("newPassword") ?? "";
-  const strength = useMemo(() => calcStrength(newPassword), [newPassword]);
+  const newPassword = watch("newPassword");
+  const strength = calcStrength(newPassword);
 
-  const changePasswordMutation = useMutation({
-    mutationFn: (data: FormData) =>
-      authService.changePassword({
-        currentPassword: data.oldPassword,
-        newPassword: data.newPassword,
-        confirmNewPassword: data.confirmPassword,
-      }),
+  const change = useMutation({
+    mutationFn: (data: FormData) => authService.changePassword({
+      currentPassword: data.oldPassword,
+      newPassword: data.newPassword,
+      confirmNewPassword: data.confirmPassword,
+    }),
     onSuccess: () => {
       reset();
-      toast.success("Mật khẩu đã được cập nhật");
+      setRevision((current) => current + 1);
     },
-    onError: (error) => toast.error(getErrorMessage(error)),
+    onSettled: () => { submitting.current = false; },
   });
 
-  const onSubmit = (data: FormData) => changePasswordMutation.mutate(data);
+  function submit(data: FormData) {
+    if (submitting.current) return;
+    submitting.current = true;
+    change.mutate(data);
+  }
 
   return (
-    <div className="rounded-[12px] border border-line bg-white p-6 shadow-xs">
-      <div className="mb-5">
-        <h2 className="font-display text-[18px] font-medium leading-[26px] text-ink">
-          Đổi mật khẩu
-        </h2>
-        <p className="mt-0.5 font-sans text-[12px] leading-[16px] text-ink-secondary">
-          Nên dùng mật khẩu mạnh, ít nhất 8 ký tự
-        </p>
-      </div>
-
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col gap-4"
-      >
-        <div>
-          <Label htmlFor="oldPassword">Mật khẩu hiện tại</Label>
-          <Input
-            id="oldPassword"
-            type="password"
-            placeholder="Nhập mật khẩu hiện tại"
-            icon={
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                lock
-              </span>
-            }
-            error={errors.oldPassword?.message}
-            {...register("oldPassword")}
-          />
-        </div>
-
-        <div>
-          <Label htmlFor="newPassword">Mật khẩu mới</Label>
-          <Input
-            id="newPassword"
-            type="password"
-            placeholder="Ít nhất 8 ký tự"
-            icon={
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                lock_reset
-              </span>
-            }
-            error={errors.newPassword?.message}
-            {...register("newPassword")}
-          />
-          <div className="mt-2">
-            <div className="mb-1 flex gap-1">
-              {[0, 1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className="h-1 flex-1 rounded-full transition-colors duration-200"
-                  style={{
-                    background:
-                      i < strength ? STRENGTH_COLORS[strength - 1] : "#e5e7eb",
-                  }}
-                />
-              ))}
-            </div>
-            <p
-              className="font-sans text-[12px] font-medium"
-              style={{
-                color: newPassword ? STRENGTH_COLORS[strength - 1] : "#9ca3af",
-              }}
-            >
-              {newPassword ? STRENGTH_LABELS[strength - 1] ?? "" : ""}
-            </p>
+    <>
+      <h2>Đổi mật khẩu</h2>
+      <form noValidate onSubmit={handleSubmit(submit)}>
+        <fieldset key={revision} disabled={change.isPending} className={styles.fields}>
+          <div className={styles.wide}>
+            <AuthField id="profile-current-password" label="Mật khẩu hiện tại" type="password"
+              autoComplete="current-password" required error={errors.oldPassword?.message}
+              {...register("oldPassword")} />
           </div>
-        </div>
-
-        <div>
-          <Label htmlFor="confirmPassword">Xác nhận mật khẩu mới</Label>
-          <Input
-            id="confirmPassword"
-            type="password"
-            placeholder="Nhập lại mật khẩu mới"
-            icon={
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                lock_reset
-              </span>
-            }
-            error={errors.confirmPassword?.message}
-            {...register("confirmPassword")}
-          />
-        </div>
-
-        <div className="pt-2">
-          <Button
-            type="submit"
-            variant="primary"
-            icon="lock_reset"
-            loading={changePasswordMutation.isPending}
-          >
-            {changePasswordMutation.isPending
-              ? "Đang cập nhật..."
-              : "Cập nhật mật khẩu"}
+          <div>
+            <AuthField id="profile-new-password" label="Mật khẩu mới" type="password"
+              autoComplete="new-password" required hint="Dùng ít nhất 8 ký tự."
+              error={errors.newPassword?.message} {...register("newPassword")} />
+            {newPassword && (
+              <div className={styles.strength} data-strength={strength}>
+                <div aria-hidden="true" className={styles.strengthTrack}>
+                  {[1, 2, 3, 4].map((step) => <span key={step} data-filled={step <= strength} />)}
+                </div>
+                <p className={styles.hint}>Độ mạnh: {STRENGTH_LABELS[strength]}</p>
+              </div>
+            )}
+          </div>
+          <AuthField id="profile-confirm-password" label="Xác nhận mật khẩu mới" type="password"
+            autoComplete="new-password" required error={errors.confirmPassword?.message}
+            {...register("confirmPassword")} />
+        </fieldset>
+        {change.isError && <p className={styles.error} role="alert">{getErrorMessage(change.error)}</p>}
+        <div className={styles.actions}>
+          <Button type="submit" loading={change.isPending}>
+            {change.isPending ? "Đang cập nhật…" : "Cập nhật mật khẩu"}
           </Button>
         </div>
+        <div role="status">
+          {change.isPending && <span className="sr-only">Đang cập nhật mật khẩu.</span>}
+          {change.isSuccess && <p className={styles.success}>Mật khẩu đã được cập nhật.</p>}
+        </div>
       </form>
-    </div>
+    </>
   );
 }

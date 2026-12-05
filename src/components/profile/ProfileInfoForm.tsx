@@ -1,17 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { AuthField } from "@/components/auth/AuthField";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Label } from "@/components/ui/Label";
 import { useAuthStore } from "@/stores/auth.store";
 import { authService } from "@/services";
 import { getErrorMessage } from "@/utils";
+import styles from "./profile.module.css";
 
 const schema = z.object({
   fullName: z.string().min(2, "Họ tên không được để trống"),
@@ -21,144 +20,102 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export function ProfileInfoForm() {
-  const { user, setUser } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
+  const setUser = useAuthStore((state) => state.setUser);
   const [isEditing, setIsEditing] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const editButton = useRef<HTMLButtonElement>(null);
+  const moveFocus = useRef(false);
+  const submitting = useRef(false);
+  const defaultValues = { fullName: user?.fullName ?? "", phone: user?.phone ?? "" };
 
-  const defaultValues: FormData = {
-    fullName: user?.fullName ?? "",
-    phone: user?.phone ?? "",
-  };
+  const { register, handleSubmit, reset, setFocus, formState: { errors } } =
+    useForm<FormData>({ resolver: zodResolver(schema), defaultValues });
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<FormData>({ resolver: zodResolver(schema), defaultValues });
-
-  const updateMutation = useMutation({
+  const update = useMutation({
     mutationFn: (data: FormData) => authService.updateProfile(data),
     onSuccess: (authUser) => {
+      if (useAuthStore.getState().user?.accountId !== authUser.accountId) return;
       setUser(authUser);
+      setSaved(true);
+      moveFocus.current = true;
       setIsEditing(false);
-      toast.success("Thông tin đã được cập nhật");
     },
-    onError: (error) => toast.error(getErrorMessage(error)),
+    onSettled: () => { submitting.current = false; },
   });
 
-  function handleEdit() {
+  useEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    if (isEditing) setFocus("fullName");
+    else editButton.current?.focus();
+  }, [isEditing, setFocus]);
+
+  function enterEditMode() {
     reset(defaultValues);
+    update.reset();
+    setSaved(false);
+    moveFocus.current = true;
     setIsEditing(true);
   }
 
-  function handleCancel() {
+  function cancelEdit() {
     reset(defaultValues);
+    update.reset();
+    moveFocus.current = true;
     setIsEditing(false);
   }
 
-  const onSubmit = (data: FormData) => updateMutation.mutate(data);
+  function submit(data: FormData) {
+    if (submitting.current) return;
+    submitting.current = true;
+    update.mutate(data);
+  }
+
+  const email = (
+    <div className={styles.wide}>
+      <dt>Email</dt>
+      <dd className={styles.value}>{user?.email || "Chưa có thông tin"}</dd>
+    </div>
+  );
 
   return (
-    <div className="rounded-[12px] border border-line bg-white p-6 shadow-xs">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="font-display text-[18px] font-medium leading-[26px] text-ink">
-            Thông tin cá nhân
-          </h2>
-          <p className="mt-0.5 font-sans text-[12px] leading-[16px] text-ink-secondary">
-            Cập nhật họ tên và số điện thoại
-          </p>
-        </div>
-        {!isEditing && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            icon="edit"
-            onClick={handleEdit}
-          >
-            Chỉnh sửa
-          </Button>
-        )}
-      </div>
-
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col gap-4"
-      >
-        <div>
-          <Label htmlFor="fullName">Họ và tên</Label>
-          <Input
-            id="fullName"
-            type="text"
-            disabled={!isEditing}
-            icon={
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                person
-              </span>
-            }
-            error={errors.fullName?.message}
-            {...register("fullName")}
-          />
-        </div>
-
-        <div>
-          <Label htmlFor="email" className="flex items-center gap-2">
-            <span>Email</span>
-            <span className="rounded bg-status-info-bg px-1.5 py-0.5 font-sans text-[11px] font-medium text-status-info">
-              Dùng để đăng nhập
-            </span>
-          </Label>
-          <Input
-            id="email"
-            type="email"
-            disabled
-            readOnly
-            value={user?.email ?? ""}
-            icon={
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                mail
-              </span>
-            }
-          />
-        </div>
-
-        <div>
-          <Label htmlFor="phone">Số điện thoại</Label>
-          <Input
-            id="phone"
-            type="tel"
-            disabled={!isEditing}
-            icon={
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                phone
-              </span>
-            }
-            error={errors.phone?.message}
-            {...register("phone")}
-          />
-        </div>
-
-        {isEditing && (
-          <div className="flex items-center gap-2.5 pt-2">
-            <Button
-              type="submit"
-              variant="primary"
-              icon="save"
-              loading={updateMutation.isPending}
-            >
-              {updateMutation.isPending ? "Đang lưu..." : "Lưu thay đổi"}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleCancel}
-            >
-              Hủy
-            </Button>
+    <>
+      <h2>Thông tin cá nhân</h2>
+      {!isEditing ? (
+        <>
+          <dl className={styles.fields}>
+            <div><dt>Họ và tên</dt><dd className={styles.value}>{defaultValues.fullName || "Chưa có thông tin"}</dd></div>
+            <div><dt>Số điện thoại</dt><dd className={styles.value}>{defaultValues.phone || "Chưa có thông tin"}</dd></div>
+            {email}
+          </dl>
+          <div className={styles.actions}>
+            <button ref={editButton} type="button" className={styles.editButton} onClick={enterEditMode}>
+              Chỉnh sửa
+            </button>
           </div>
-        )}
-      </form>
-    </div>
+        </>
+      ) : (
+        <form noValidate onSubmit={handleSubmit(submit)}>
+          <fieldset disabled={update.isPending} className={styles.fields}>
+            <AuthField id="profile-name" label="Họ và tên" autoComplete="name" required
+              error={errors.fullName?.message} {...register("fullName")} />
+            <AuthField id="profile-phone" label="Số điện thoại" type="tel" autoComplete="tel" required
+              hint="Nhập 10 chữ số, bắt đầu bằng 0."
+              error={errors.phone?.message} {...register("phone")} />
+            <dl className={styles.wide}>{email}</dl>
+          </fieldset>
+          {update.isError && <p className={styles.error} role="alert">{getErrorMessage(update.error)}</p>}
+          <div className={styles.actions}>
+            <Button type="submit" loading={update.isPending}>{update.isPending ? "Đang lưu…" : "Lưu thay đổi"}</Button>
+            <Button type="button" variant="outline" disabled={update.isPending} onClick={cancelEdit}>Hủy</Button>
+          </div>
+        </form>
+      )}
+      <div role="status">
+        {update.isPending && <span className="sr-only">Đang lưu thông tin.</span>}
+        {saved && <p className={styles.success}>Thông tin đã được cập nhật.</p>}
+      </div>
+    </>
   );
 }

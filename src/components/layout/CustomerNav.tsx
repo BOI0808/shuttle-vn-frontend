@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 
+import { ChatWidget } from "@/components/chatbot/ChatWidget";
 import { HotlineLink } from "@/components/ui/HotlineLink";
 import { LoginButton } from "@/components/ui/LoginButton";
 import { UserMenu } from "@/components/ui/UserMenu";
@@ -101,6 +102,7 @@ export function CustomerNav() {
         </nav>
 
         <div className={styles.headerActions}>
+          <ChatWidget onOpen={() => setPanel(null)} />
           <HotlineLink variant="number" className={cn(styles.control, styles.headerHotline, styles.headerLink)} />
           {user ? (
             <UserMenu

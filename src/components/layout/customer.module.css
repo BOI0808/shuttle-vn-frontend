@@ -294,6 +294,16 @@
   color: var(--color-brand-strong);
 }
 
+@media (max-width: 22rem) {
+  .headerActions {
+    gap: 4px;
+  }
+
+  .login {
+    padding-inline: 10px;
+  }
+}
+
 @media (min-width: 30rem) {
   .accountInitial {
     display: none;
