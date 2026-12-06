@@ -300,7 +300,9 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
         )}
         <div className={styles.total}>
           <dt>{replacement ? "Tổng tiền mới" : "Tổng tiền"}</dt>
-          <dd data-quote-total>{quote && !quoteUnavailable ? formatCurrency(quote.totalCost) : "—"}</dd>
+          <dd data-quote-total data-quote-ready={quote && !quoteUnavailable ? "" : undefined}>
+            {quote && !quoteUnavailable ? formatCurrency(quote.totalCost) : "—"}
+          </dd>
         </div>
       </dl>
       <div role="status" className={styles.quoteStatus}>
@@ -390,7 +392,7 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
                           : "Gửi mã"}
                     </Button>
                   </div>
-                  <p className={styles.hint} id="booking-code-hint" role="status">
+                  <p className={styles.hint} id="booking-code-hint" role="status" data-code-sent={codeRequested && !codePending ? "" : undefined}>
                     {codePending ? "Đang gửi mã xác minh…" : codeRequested ? "Mã đã được gửi. Kiểm tra hộp thư và nhập mã để tiếp tục." : "Mã xác minh sẽ được gửi đến email bạn nhập."}
                   </p>
                   {codeError && <p className={styles.notice} data-tone="danger" role="alert">{codeError}</p>}
@@ -426,7 +428,7 @@ function CourtDetails({ selection, name, description, loading }: {
   const { date, startTime, endTime } = selection;
   return (
     <>
-      <div className={styles.courtName}>
+      <div className={styles.courtName} data-court-ready={name?.trim() ? "" : undefined}>
         <p>{name?.trim() || (loading ? "Đang tải tên sân…" : "Tên sân chưa hiển thị")}</p>
         {description?.trim() && <p className={styles.courtDescription}>{description}</p>}
       </div>

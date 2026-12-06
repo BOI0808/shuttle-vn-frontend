@@ -21,7 +21,14 @@ export default function CourtsClient() {
       <p>Chọn ngày và khung giờ phù hợp. Giá được báo trực tiếp từ hệ thống.</p>
 
       <div className={styles.dateControls}>
-        <CustomDatePicker value={date} onChange={setDate} className={styles.datePicker} variant="customer" disabled={!date} />
+        <CustomDatePicker
+          value={date}
+          onChange={setDate}
+          className={styles.datePicker}
+          variant="customer"
+          disabled={!date}
+          monthLabelClassName={styles.monthLabel}
+        />
         <Button type="button" variant="ghost" onClick={() => setDate(getTodayVN())}>
           Hôm nay
         </Button>

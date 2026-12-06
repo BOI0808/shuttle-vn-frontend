@@ -90,6 +90,16 @@ button.customerSlot:is(:hover, [aria-expanded="true"]) {
   background: var(--color-brand-subtle);
 }
 
+button.customerSlot {
+  transition:
+    background-color var(--customer-motion-feedback) var(--customer-motion-standard),
+    border-color var(--customer-motion-feedback) var(--customer-motion-standard);
+}
+
+button.customerSlot:active {
+  background-color: color-mix(in srgb, var(--color-brand-subtle) 86%, var(--color-brand-primary));
+}
+
 .customerSlot:focus-visible {
   outline: 2px solid var(--color-border-focus);
   outline-offset: -2px;
@@ -220,6 +230,24 @@ button.customerSlot:is(:hover, [aria-expanded="true"]) {
   outline-offset: 2px;
 }
 
+.dialog[data-customer-slot-popup] .duration input:not(:disabled) + span {
+  transition:
+    background-color var(--customer-motion-feedback) var(--customer-motion-standard),
+    border-color var(--customer-motion-feedback) var(--customer-motion-standard),
+    color var(--customer-motion-feedback) var(--customer-motion-standard),
+    box-shadow var(--customer-motion-feedback) var(--customer-motion-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dialog[data-customer-slot-popup] .duration input:not(:disabled, :checked):hover + span {
+    background-color: var(--color-surface-soft);
+  }
+}
+
+.dialog[data-customer-slot-popup] .duration input:not(:disabled):active + span {
+  background-color: color-mix(in srgb, var(--color-brand-subtle) 86%, var(--color-brand-primary));
+}
+
 .quote {
   display: grid;
   gap: 0.5rem;
@@ -252,6 +280,49 @@ button.customerSlot:is(:hover, [aria-expanded="true"]) {
   transform: none;
   translate: none;
   box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[data-customer-slot-popup][open]:modal {
+    --slot-popup-start-opacity: 0.86;
+    animation: slotPopupEnter var(--customer-motion-action) var(--customer-motion-arrive);
+  }
+
+  .dialog[data-customer-slot-popup][open]:modal::backdrop {
+    --slot-popup-start-opacity: 0;
+    animation: slotPopupEnter var(--customer-motion-action) var(--customer-motion-arrive);
+  }
+
+  .loading strong,
+  .emptyCard,
+  .dialog[data-customer-slot-popup] [data-quote-pending] strong {
+    animation: courtStatusEnter var(--customer-motion-feedback) var(--customer-motion-arrive);
+  }
+
+  .errorCard,
+  .refreshError,
+  .dialog[data-customer-slot-popup] :is(.quoteError, .unavailable) {
+    animation: courtStatusOutline var(--customer-motion-action) var(--customer-motion-arrive);
+  }
+
+  @media (max-width: 47.999rem) {
+    .dialog[data-customer-slot-popup][open]:modal {
+      --slot-popup-start-opacity: 0.76;
+    }
+  }
+}
+
+@keyframes slotPopupEnter {
+  from { opacity: var(--slot-popup-start-opacity); }
+}
+
+@keyframes courtStatusEnter {
+  from { opacity: 0.88; }
+}
+
+@keyframes courtStatusOutline {
+  from { box-shadow: inset 0 0 0 1px var(--color-border-strong); }
+  to { box-shadow: inset 0 0 0 1px transparent; }
 }
 
 @media (min-width: 48rem) {
@@ -297,6 +368,7 @@ button.customerSlot:is(:hover, [aria-expanded="true"]) {
 
 @media (prefers-reduced-motion: reduce) {
   .customerSlot,
+  .liveDot,
   .dialog button {
     animation: none;
     transition: none;

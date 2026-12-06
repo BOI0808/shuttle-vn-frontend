@@ -290,6 +290,48 @@
   scroll-margin-block: 5rem 8rem;
 }
 
+:is(.backLink, .primaryLink, .secondaryLink) {
+  transition:
+    background-color var(--customer-motion-feedback) var(--customer-motion-standard),
+    color var(--customer-motion-feedback) var(--customer-motion-standard);
+}
+
+.backLink:active {
+  color: var(--color-brand-active);
+}
+
+.primaryLink:active {
+  background-color: var(--color-brand-active);
+}
+
+.secondaryLink:active {
+  background-color: var(--color-brand-subtle);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .courtName[data-court-ready],
+  .total [data-quote-ready],
+  .quoteStatus:not(:empty),
+  .hint[data-code-sent],
+  .routeStatus,
+  .result :is(.successIcon, .invalidIcon) {
+    animation: reservationStatusEnter var(--customer-motion-feedback) var(--customer-motion-arrive);
+  }
+
+  .notice {
+    animation: reservationNotice var(--customer-motion-action) var(--customer-motion-arrive);
+  }
+}
+
+@keyframes reservationStatusEnter {
+  from { opacity: 0.86; }
+}
+
+@keyframes reservationNotice {
+  from { box-shadow: inset 0 0 0 1px currentColor; }
+  to { box-shadow: inset 0 0 0 1px transparent; }
+}
+
 @media (max-width: 30rem) {
   .price :is(.rate, .total), .panel .notice {
     padding-inline-end: 3.5rem;

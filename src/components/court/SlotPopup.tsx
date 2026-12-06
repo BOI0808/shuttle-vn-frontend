@@ -38,6 +38,7 @@ export interface SlotPopupState {
 
 interface SlotPopupProps {
   state: SlotPopupState;
+  customer: boolean;
   slots?: CourtSlot[];
   selectedDuration: number;
   availabilityError: boolean;
@@ -49,6 +50,7 @@ interface SlotPopupProps {
 
 export function SlotPopup({
   state,
+  customer,
   slots,
   selectedDuration,
   availabilityError,
@@ -86,6 +88,7 @@ export function SlotPopup({
       ref={dialogRef}
       className={styles.dialog}
       data-dialog-state="open"
+      data-customer-slot-popup={customer ? "" : undefined}
       aria-labelledby={titleId}
       aria-describedby={contextId}
       onCancel={(event) => { event.preventDefault(); onClose(); }}
@@ -131,7 +134,12 @@ export function SlotPopup({
           </p>
         ) : (
           <div className={styles.quote}>
-            <div className={styles.quoteAmount} role="status" aria-atomic="true">
+            <div
+              className={styles.quoteAmount}
+              role="status"
+              aria-atomic="true"
+              data-quote-pending={customer && pricePreview.isFetching ? "" : undefined}
+            >
               <span>Giá tạm tính</span>
               <strong>{hasQuote ? formatCurrency(quotedPrice) : pricePreview.isFetching ? "Đang tải báo giá…" : "—"}</strong>
             </div>

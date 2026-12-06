@@ -8,9 +8,9 @@
 | --- | --- | --- |
 | CM-00 | APPROVED | Inventory, bằng chứng, giới hạn và kế hoạch đã được Đinh Nhật Khôi phê duyệt |
 | CM-00-R1 | APPROVED | Đinh Nhật Khôi chấp nhận R1-B01–B03 và R1-L01–L06 |
-| CM-01 | READY FOR REVIEW | Nền motion và khung Customer |
-| CM-02 | Chưa bắt đầu | Lịch sân, đặt sân thành viên và vãng lai |
-| CM-03 | Chờ phê duyệt | Lịch sử và tra cứu |
+| CM-01 | APPROVED | Nền motion và khung Customer, đã audit độc lập |
+| CM-02 | READY FOR REVIEW | Lịch sân, đặt sân thành viên và vãng lai |
+| CM-03 | Chưa bắt đầu | Lịch sử và tra cứu |
 | CM-04 | Chờ phê duyệt | Hồ sơ và trợ lý |
 | CM-05 | Chờ phê duyệt | Đăng nhập, đăng ký và đặt mật khẩu |
 | CM-06 | Chờ phê duyệt | Motion audit cuối và hồi quy |
@@ -25,4 +25,8 @@ Ba tệp JSON Phase 04 ngoài Git đã được tái tạo và khôi phục từ
 
 ## CM-01 · 06/12/2026
 
-**READY FOR REVIEW.** Build production mới đã được xác minh. Playwright đạt 26/26 ca shell và 8/8 ca primitive, giữ parity ở 44 cặp ảnh, 12/12 ca staff mỗi build và 15/15 ca Quick Lookup. Type-check và API-error kiểm đúng. Lint giữ vấn đề baseline. SHA-256 của 3.377 tệp lịch sử được bảo toàn. **CM-02 chưa bắt đầu.** [Kết quả CM-01](../../../Plan/customer-motion/CM-01/test-results.md) · [Bản Progress khớp manifest R1](../../../Plan/customer-motion/CM-01/cm-00-r1-documents/Customer-Motion-Progress.md)
+**APPROVED.** Build production mới đã được xác minh. Playwright đạt 26/26 ca shell và 8/8 ca primitive, giữ parity ở 44 cặp ảnh, 12/12 ca staff mỗi build và 15/15 ca Quick Lookup. Type-check và API-error kiểm đúng. Lint giữ vấn đề baseline. SHA-256 của 3.377 tệp lịch sử được bảo toàn. Đinh Nhật Khôi đã kiểm 587/587 mục manifest và chấp nhận disclosure mở fade 200 ms, đóng tức thì. [Kết quả CM-01](../../../Plan/customer-motion/CM-01/test-results.md) · [Bản Progress khớp manifest R1](../../../Plan/customer-motion/CM-01/cm-00-r1-documents/Customer-Motion-Progress.md)
+
+## CM-02 · 06/12/2026
+
+**READY FOR REVIEW.** Candidate `7hWf4vn5u2QofnId3vGSp` đạt 23/23 ca Courts, 11/11 ca đặt sân và 19/19 ca đo motion bổ sung. Đã kiểm reduced motion, 154 cặp ảnh, hồi quy Staff, Customer và Auth. SHA-256 của 3.961 tệp lịch sử được bảo toàn. **CM-03 chưa bắt đầu.** [Kết quả CM-02](../../../Plan/customer-motion/CM-02/test-results.md) · [Bản Progress khớp manifest CM-01](../../../Plan/customer-motion/CM-02/cm-01-documents/Customer-Motion-Progress.md)

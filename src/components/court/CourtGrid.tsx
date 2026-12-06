@@ -148,6 +148,7 @@ export function CourtGrid({ date, showBookingDetails = false, readOnly = false, 
         footerNote={customer ? "" : undefined}
         retryLabel={customer ? "Tải lại lịch" : undefined}
         onRetry={() => void refetch()}
+        className={customer ? styles.errorCard : undefined}
       />
     );
   }
@@ -181,6 +182,7 @@ export function CourtGrid({ date, showBookingDetails = false, readOnly = false, 
           icon="calendar_month"
           title="Chưa có dữ liệu sân"
           description={customer ? "Chưa có sân để hiển thị cho ngày đã chọn. Bạn có thể chọn ngày khác." : "Không tìm thấy sân hoạt động cho ngày đã chọn."}
+          className={customer ? styles.emptyCard : undefined}
         />
       </>
     );
@@ -204,7 +206,7 @@ export function CourtGrid({ date, showBookingDetails = false, readOnly = false, 
             <span className="tabular-nums">34 khung giờ · 05:00–22:00</span>
             <span className="inline-flex items-center gap-1.5">
               <span
-                className="inline-block size-[7px] animate-pulse rounded-full bg-brand"
+                className={cn("inline-block size-[7px] animate-pulse rounded-full bg-brand", customer && styles.liveDot)}
                 aria-hidden="true"
               />
               Cập nhật mỗi 30 giây
@@ -384,6 +386,7 @@ export function CourtGrid({ date, showBookingDetails = false, readOnly = false, 
       {/* Popup */}
       {!readOnly && activePopup && (
         <SlotPopup
+          customer={customer}
           state={activePopup}
           slots={selectedSlots}
           availabilityError={gridHasError}

@@ -22,4 +22,8 @@ Admin/Employee HEAD và Figma static tiếp tục làm mốc. Khi kiểm parity,
 
 ## CM-01 · 06/12/2026
 
-Đinh Nhật Khôi phê duyệt CM-00 và CM-00-R1, chấp nhận R1-B01–B03 và R1-L01–L06, và cho phép triển khai CM-01. Customer shell dùng token motion qua CSS Module, feedback giữ nguyên vùng bấm và disclosure đóng tức thì. Reduced motion áp dụng riêng cho primitive Customer trong phase. Build và Playwright đã kiểm Customer/Guest, hồi quy Admin/Employee và Auth. **CM-01 READY FOR REVIEW. CM-02 chưa bắt đầu.** [Hồ sơ CM-01](../../../Plan/customer-motion/CM-01/README.md) · [Bản Context khớp manifest R1](../../../Plan/customer-motion/CM-01/cm-00-r1-documents/Customer-Motion-Context.md)
+Đinh Nhật Khôi phê duyệt CM-00 và CM-00-R1, chấp nhận R1-B01–B03 và R1-L01–L06, và cho phép triển khai CM-01. Customer shell dùng token motion qua CSS Module, feedback giữ nguyên vùng bấm và disclosure đóng tức thì. Reduced motion áp dụng riêng cho primitive Customer trong phase. Build và Playwright đã kiểm Customer/Guest, hồi quy Admin/Employee và Auth. **CM-01 APPROVED** sau audit độc lập của Đinh Nhật Khôi. [Hồ sơ CM-01](../../../Plan/customer-motion/CM-01/README.md) · [Bản Context khớp manifest R1](../../../Plan/customer-motion/CM-01/cm-00-r1-documents/Customer-Motion-Context.md)
+
+## CM-02 · 06/12/2026
+
+**READY FOR REVIEW.** Đinh Nhật Khôi cho phép triển khai motion riêng cho `/courts`, `/booking` và `/booking/guest`. Calendar, ô giờ, popup native, giá và phản hồi đặt sân dùng token CM-01. Playwright đối chiếu giá server, OTP, retry, idempotency, reduced motion, thiết kế ở trạng thái nghỉ và các route được bảo vệ. **CM-03 chưa bắt đầu.** [Hồ sơ CM-02](../../../Plan/customer-motion/CM-02/README.md) · [Bản Context khớp manifest CM-01](../../../Plan/customer-motion/CM-02/cm-01-documents/Customer-Motion-Context.md)

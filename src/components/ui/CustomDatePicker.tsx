@@ -15,6 +15,7 @@ interface CustomDatePickerProps {
   fullWidth?: boolean;
   placement?: "bottom" | "top";
   variant?: "customer";
+  monthLabelClassName?: string;
 }
 
 const DAYS_OF_WEEK = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
@@ -47,6 +48,7 @@ export function CustomDatePicker({
   fullWidth = false,
   placement = "bottom",
   variant,
+  monthLabelClassName,
 }: CustomDatePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -221,7 +223,11 @@ export function CustomDatePicker({
         >
           <div className="mb-3 flex items-center justify-between px-1">
             <span aria-live={customer ? "polite" : undefined} className="font-display text-[15px] font-medium text-ink">
-              Tháng {viewMonth + 1}, {viewYear}
+              {customer && monthLabelClassName ? (
+                <span key={`${viewYear}-${viewMonth}`} className={monthLabelClassName}>
+                  Tháng {viewMonth + 1}, {viewYear}
+                </span>
+              ) : <>Tháng {viewMonth + 1}, {viewYear}</>}
             </span>
             <div className="flex items-center gap-1">
               <button
