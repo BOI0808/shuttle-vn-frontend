@@ -51,7 +51,7 @@ export default function LookupClient() {
 
       {lookup.isPending && <p role="status" className="mt-3 text-sm text-ink-secondary">Đang tra cứu đơn đặt sân…</p>}
       {result && "error" in result && (
-        <div role="alert" className={cn(styles.surface, "mt-4 space-y-1 p-4 text-sm")}>
+        <div role="alert" className={cn(styles.surface, styles.errorSurface, "mt-4 space-y-1 p-4 text-sm")}>
           <h2 className="text-base font-semibold text-status-danger">Không thể tra cứu lúc này</h2>
           <p className="text-ink-secondary">{result.error}</p>
           <p className="text-ink-secondary">Bạn có thể giữ nguyên thông tin và chọn Tra cứu đơn để thử lại.</p>

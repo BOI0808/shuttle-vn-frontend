@@ -36,6 +36,7 @@ export function BookingHistoryList() {
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const pageBookings = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const isRefreshing = isFetching && !isPending && !isError && pageBookings.length > 0;
 
   function open(action: CustomerBookingAction, booking: BookingDetail, trigger: HTMLButtonElement) {
     opener.current = trigger;
@@ -93,7 +94,7 @@ export function BookingHistoryList() {
         <h1 ref={heading} tabIndex={-1}>Lịch sử đặt sân</h1>
         <Link
           href="/courts"
-          className="inline-flex min-h-11 items-center rounded-lg bg-brand-strong px-4 text-sm font-semibold text-white hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          className={cn(styles.bookLink, "inline-flex min-h-11 items-center rounded-lg bg-brand-strong px-4 text-sm font-semibold text-white hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand")}
         >
           Đặt sân
         </Link>
@@ -107,16 +108,17 @@ export function BookingHistoryList() {
         onSearchChange={(value) => { setSearch(value); setPage(1); }}
       />
 
-      <div className="mt-4 space-y-3">
+      {isRefreshing && <p role="status" className="sr-only">Đang cập nhật lịch sử đặt sân…</p>}
+      <div className={cn("mt-4 space-y-3", isRefreshing && styles.refreshing)}>
         {isPending && (
-          <div role="status" className={cn(styles.surface, "space-y-3 p-5 text-sm text-ink-secondary")}>
+          <div role="status" className={cn(styles.surface, styles.listNotice, "space-y-3 p-5 text-sm text-ink-secondary")}>
             <p>Đang tải lịch sử đặt sân…</p>
             <div aria-hidden="true" className="h-3 w-1/3 rounded bg-surface-soft" />
             <div aria-hidden="true" className="h-3 w-2/3 rounded bg-surface-soft" />
           </div>
         )}
         {isError && (
-          <div className={cn(styles.surface, "space-y-2 p-5")}>
+          <div className={cn(styles.surface, styles.errorSurface, "space-y-2 p-5")}>
             <div role="alert">
               <h2 className="text-base font-semibold">Không tải được lịch sử đặt sân</h2>
               <p className="text-sm text-ink-secondary">{getErrorMessage(error)}</p>
@@ -127,7 +129,7 @@ export function BookingHistoryList() {
           </div>
         )}
         {!isPending && !isError && filtered.length === 0 && (
-          <div role="status" className={cn(styles.surface, "p-5")}>
+          <div role="status" className={cn(styles.surface, styles.listNotice, "p-5")}>
             <h2 className="text-base font-semibold">
               {bookings.length === 0 ? "Bạn chưa có lượt đặt sân nào" : "Không có đơn phù hợp"}
             </h2>

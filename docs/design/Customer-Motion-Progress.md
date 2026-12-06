@@ -9,9 +9,10 @@
 | CM-00 | APPROVED | Inventory, bằng chứng, giới hạn và kế hoạch đã được Đinh Nhật Khôi phê duyệt |
 | CM-00-R1 | APPROVED | Đinh Nhật Khôi chấp nhận R1-B01–B03 và R1-L01–L06 |
 | CM-01 | APPROVED | Nền motion và khung Customer, đã audit độc lập |
-| CM-02 | READY FOR REVIEW | Lịch sân, đặt sân thành viên và vãng lai |
-| CM-03 | Chưa bắt đầu | Lịch sử và tra cứu |
-| CM-04 | Chờ phê duyệt | Hồ sơ và trợ lý |
+| CM-02 | APPROVED | Lịch sân, đặt sân thành viên và vãng lai, đã audit độc lập |
+| CM-03 | BLOCKED | Motion đã triển khai. Native Escape có thể đóng dialog đổi lịch khi kết quả chưa xác định trên cả hai build |
+| CM-03-R1 | READY FOR REVIEW | Native close guard và retry đã kiểm trên production build R1, chờ nghiệm thu |
+| CM-04 | Chưa bắt đầu | Hồ sơ và trợ lý |
 | CM-05 | Chờ phê duyệt | Đăng nhập, đăng ký và đặt mật khẩu |
 | CM-06 | Chờ phê duyệt | Motion audit cuối và hồi quy |
 
@@ -29,4 +30,12 @@ Ba tệp JSON Phase 04 ngoài Git đã được tái tạo và khôi phục từ
 
 ## CM-02 · 06/12/2026
 
-**READY FOR REVIEW.** Candidate `7hWf4vn5u2QofnId3vGSp` đạt 23/23 ca Courts, 11/11 ca đặt sân và 19/19 ca đo motion bổ sung. Đã kiểm reduced motion, 154 cặp ảnh, hồi quy Staff, Customer và Auth. SHA-256 của 3.961 tệp lịch sử được bảo toàn. **CM-03 chưa bắt đầu.** [Kết quả CM-02](../../../Plan/customer-motion/CM-02/test-results.md) · [Bản Progress khớp manifest CM-01](../../../Plan/customer-motion/CM-02/cm-01-documents/Customer-Motion-Progress.md)
+**APPROVED.** Candidate `7hWf4vn5u2QofnId3vGSp` đạt 23/23 ca Courts, 11/11 ca đặt sân và 19/19 ca đo motion bổ sung. Đinh Nhật Khôi đã audit 819/819 mục manifest và chấp nhận 132/154 cặp ảnh trùng pixel cùng các giải thích và giới hạn đã ghi. [Kết quả CM-02](../../../Plan/customer-motion/CM-02/test-results.md) · [Bản Progress khớp manifest CM-01](../../../Plan/customer-motion/CM-02/cm-01-documents/Customer-Motion-Progress.md)
+
+## CM-03 · 06/12/2026
+
+**BLOCKED.** Candidate `yf85-x0sUM68uD_PIGFep` qua build, type-check, API-error, 26/26 ca lịch sử và tra cứu gốc, 17 ca bổ sung và 8/8 ca paint dialog trên mỗi build. Quick Lookup đạt 15/15 ca mỗi build và 15/15 cặp ảnh ổn định trùng pixel. 119/119 cặp visual CM-03 khớp computed geometry/style. Probe lặp Escape tái hiện native cancel không thể chặn trong trạng thái uncertain trên hai build. **CM-04 chưa bắt đầu.** [Kết quả CM-03](../../../Plan/customer-motion/CM-03/test-results.md) · [Bản Progress khớp manifest CM-02](../../../Plan/customer-motion/CM-03/cm-02-documents/Customer-Motion-Progress.md)
+
+## CM-03-R1 · 06/12/2026
+
+**READY FOR REVIEW.** Build `1uiB0ymfYAKQUgeZ7b_W-` giữ native dialog và nút Thử lại qua chuỗi Escape từng làm mất retry trên Edge. Network abort và HTTP 503 dùng cùng payload và idempotency key khi thử lại. Quick Lookup đạt 15/15, CM-03 history/lookup 26/26 và paint dialog 8/8. Fallback thiếu `closedBy` được kiểm bằng mô phỏng, còn browser thật thiếu API và thiết bị mobile thật nằm trong giới hạn xác minh. CM-03 chờ Đinh Nhật Khôi nghiệm thu. CM-04 chưa bắt đầu. [Kết quả CM-03-R1](../../../Plan/customer-motion/CM-03-R1/test-results.md) · [Bản Progress khớp manifest CM-03](../../../Plan/customer-motion/CM-03-R1/cm-03-documents/Customer-Motion-Progress.md)

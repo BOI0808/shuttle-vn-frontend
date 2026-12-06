@@ -23,7 +23,8 @@ export function CustomerBookingDialog({
     <ModalDialog
       titleId={titleId}
       className={styles.overlay}
-      onClose={() => { if (!busy) onClose(); }}
+      onClose={onClose}
+      preventClose={busy}
       initialFocus={initialFocus}
       restoreFocus={restoreFocus}
     >

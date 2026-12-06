@@ -185,6 +185,7 @@ export function RescheduleBookingModal({ booking, isStaff = false, onClose, vari
               <CustomDatePicker
                 id="reschedule-date" className={cn("relative", customer && styles.datePicker)} fullWidth value={date} onChange={setDate}
                 disabled={selectionDisabled} variant={customer ? "customer" : undefined}
+                monthLabelClassName={customer ? styles.monthLabel : undefined}
               />
             </div>
             <label className="space-y-1 text-sm"><span>Giờ bắt đầu</span><input required type="time" step="1800" value={startTime} onChange={(event) => setStartTime(event.target.value)} className={fieldClass} /></label>
@@ -200,7 +201,7 @@ export function RescheduleBookingModal({ booking, isStaff = false, onClose, vari
           {customer && reschedule.isPending && <p role="status" className="text-sm text-ink-secondary">Đang gửi yêu cầu đổi lịch…</p>}
           {preview && (customer ? (
             <div className="space-y-2">
-              <h3 className="text-sm font-semibold">Kiểm tra lịch mới và tổng tiền</h3>
+              <h3 className={cn(styles.previewHeading, "text-sm font-semibold")}>Kiểm tra lịch mới và tổng tiền</h3>
               <dl className={cn(styles.fields, "rounded-lg border border-line bg-surface-bg p-3")}>
                 <BookingField label="Lịch hiện tại">
                   <span className="block">{booking.courtName}</span>

@@ -26,4 +26,12 @@ Admin/Employee HEAD và Figma static tiếp tục làm mốc. Khi kiểm parity,
 
 ## CM-02 · 06/12/2026
 
-**READY FOR REVIEW.** Đinh Nhật Khôi cho phép triển khai motion riêng cho `/courts`, `/booking` và `/booking/guest`. Calendar, ô giờ, popup native, giá và phản hồi đặt sân dùng token CM-01. Playwright đối chiếu giá server, OTP, retry, idempotency, reduced motion, thiết kế ở trạng thái nghỉ và các route được bảo vệ. **CM-03 chưa bắt đầu.** [Hồ sơ CM-02](../../../Plan/customer-motion/CM-02/README.md) · [Bản Context khớp manifest CM-01](../../../Plan/customer-motion/CM-02/cm-01-documents/Customer-Motion-Context.md)
+**APPROVED.** Đinh Nhật Khôi duyệt CM-02 sau audit độc lập 819 mục manifest, tám tệp source tái dựng từ diff và 1.369 artifact CM-00–CM-01. Chấp nhận visual parity 132/154 cặp trùng pixel, native dialog mở bằng fade và đóng tức thì, cùng giới hạn probe calendar và mô phỏng reflow 200%. [Hồ sơ CM-02](../../../Plan/customer-motion/CM-02/README.md) · [Bản Context khớp manifest CM-01](../../../Plan/customer-motion/CM-02/cm-01-documents/Customer-Motion-Context.md)
+
+## CM-03 · 06/12/2026
+
+**BLOCKED.** Motion cho `/my-bookings`, `/lookup` và các dialog Customer nằm trong candidate production `yf85-x0sUM68uD_PIGFep`. Playwright xác nhận parity nghiệp vụ và reduced motion trên fixture. Một probe tái hiện lỗi native Escape trong luồng đổi lịch chưa xác định kết quả trên cả baseline CM-02 lẫn CM-03. Gate giữ BLOCKED vì đường thử lại có thể biến mất. **CM-04 chưa bắt đầu.** [Hồ sơ CM-03](../../../Plan/customer-motion/CM-03/README.md) · [Bản Context khớp manifest CM-02](../../../Plan/customer-motion/CM-03/cm-02-documents/Customer-Motion-Context.md)
+
+## CM-03-R1 · 06/12/2026
+
+**READY FOR REVIEW.** `ModalDialog` cho phép Customer opt-in chặn native close trong pending và uncertain. `closedby="none"` ngăn close request ở browser hỗ trợ. Fallback giới hạn Escape vào dialog protected và xử lý trường hợp focus về `body` khi dialog đó là modal duy nhất. R1 giữ đường retry với cùng payload và idempotency key. CM-03 chờ Đinh Nhật Khôi nghiệm thu. CM-04 chưa bắt đầu. [Hồ sơ CM-03-R1](../../../Plan/customer-motion/CM-03-R1/README.md) · [Bản Context khớp manifest CM-03](../../../Plan/customer-motion/CM-03-R1/cm-03-documents/Customer-Motion-Context.md)

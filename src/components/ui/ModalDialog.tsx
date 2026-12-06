@@ -11,6 +11,7 @@ interface ModalDialogProps {
   initialFocus?: string;
   restoreFocus?: () => void;
   lockScroll?: boolean;
+  preventClose?: boolean;
 }
 
 export function ModalDialog({
@@ -21,6 +22,7 @@ export function ModalDialog({
   initialFocus,
   restoreFocus,
   lockScroll,
+  preventClose = false,
 }: ModalDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -41,6 +43,25 @@ export function ModalDialog({
       restoreFocus?.();
     };
   }, [initialFocus, lockScroll, restoreFocus]);
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!preventClose || !dialog || "closedBy" in dialog) return;
+    const owner = dialog.ownerDocument;
+
+    const preventEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || !(event.target instanceof Element)) return;
+
+      // Disabling the focused control can move focus to body while the dialog is modal.
+      const lostFocus = event.target === owner.body &&
+        CSS.supports("selector(dialog:modal)") &&
+        owner.querySelectorAll("dialog:modal").length === 1 && dialog.matches(":modal");
+      if (event.target.closest("dialog") === dialog || lostFocus) event.preventDefault();
+    };
+
+    owner.addEventListener("keydown", preventEscape);
+    return () => owner.removeEventListener("keydown", preventEscape);
+  }, [preventClose]);
 
   function wrapFocus(event: KeyboardEvent<HTMLDialogElement>) {
     if (event.key !== "Tab" || event.defaultPrevented) return;
@@ -70,16 +91,18 @@ export function ModalDialog({
   return (
     <dialog
       ref={dialogRef}
+      closedby={preventClose ? "none" : undefined}
       aria-labelledby={titleId}
       data-ui-motion="lookup-dialog"
       className={`fixed inset-0 m-0 h-full max-h-none w-full max-w-none text-inherit open:flex backdrop:bg-transparent ${className}`}
       onKeyDown={wrapFocus}
       onCancel={(event) => {
+        if (preventClose && event.target !== event.currentTarget) return;
         event.preventDefault();
-        onClose();
+        if (!preventClose) onClose();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (!preventClose && event.target === event.currentTarget) onClose();
       }}
     >
       {children}
