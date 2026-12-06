@@ -19,6 +19,16 @@ import styles from "./reservation.module.css";
 type Selection = { courtId: number; date: string; startTime: string; endTime: string };
 type Quote = PricePreviewDto & { totalCost: number; quoteFingerprint: string };
 type Field = "fullname" | "phone" | "email" | "verificationcode";
+type BookingPayload = Selection & { totalCost: number; quoteFingerprint: string };
+type GuestBookingPayload = BookingPayload & {
+  fullName: string;
+  phone: string;
+  email: string;
+  verificationCode: string;
+};
+type BookingAttempt =
+  | { guest: true; idempotencyKey: string; payload: GuestBookingPayload }
+  | { guest: false; idempotencyKey: string; payload: BookingPayload };
 
 const fieldNames: Field[] = ["fullname", "phone", "email", "verificationcode"];
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
@@ -79,8 +89,9 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
   const [fields, setFields] = useState<Partial<Record<Field, string>>>({});
   const [replacement, setReplacement] = useState<{ quote: Quote; previousCost: number } | null>(null);
   const [error, setError] = useState("");
+  const [uncertain, setUncertain] = useState(false);
   const [successCode, setSuccessCode] = useState("");
-  const idempotencyKey = useRef<string | null>(null);
+  const attempt = useRef<BookingAttempt | null>(null);
   const submitting = useRef(false);
   const requestingCode = useRef(false);
   const emailRevision = useRef(0);
@@ -91,8 +102,10 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
   const quote = replacement?.quote ?? preview;
   const quoteUnavailable = !replacement && (quoteQuery.isError || (!preview && !quoteQuery.isFetching));
   const pending = createMember.isPending || createGuest.isPending;
-  const canSubmit = !!quote && !quoteUnavailable && !pending &&
-    (!guest || (!!name.trim() && !!phone.trim() && !!email && !!verificationCode.trim() && codeRequested));
+  const locked = pending || uncertain;
+  const hasAttempt = uncertain && !!attempt.current;
+  const canSubmit = !pending && (hasAttempt || (!!quote && !quoteUnavailable &&
+    (!guest || (!!name.trim() && !!phone.trim() && !!email && !!verificationCode.trim() && codeRequested))));
   const title = guest ? "Đặt sân nhanh" : "Xác nhận đặt sân";
 
   useEffect(() => {
@@ -121,7 +134,7 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
 
   async function requestCode() {
     const input = form.current?.elements.namedItem("email");
-    if (!email || resendCooldown > 0 || requestingCode.current || submitting.current ||
+    if (!email || resendCooldown > 0 || requestingCode.current || submitting.current || uncertain ||
       !(input instanceof HTMLInputElement) || !input.reportValidity()) return;
 
     const revision = emailRevision.current;
@@ -148,37 +161,62 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
     }
   }
 
-  async function submit(acceptedQuote: Quote) {
+  async function submit(acceptedQuote?: Quote) {
     if (!canSubmit || submitting.current) return;
+    if (!attempt.current && !acceptedQuote) return;
     submitting.current = true;
     setError("");
     setFields({});
-    const payload = {
-      ...selection,
-      totalCost: acceptedQuote.totalCost,
-      quoteFingerprint: acceptedQuote.quoteFingerprint,
-    };
+    if (!attempt.current && acceptedQuote) {
+      const basePayload: BookingPayload = {
+        ...selection,
+        totalCost: acceptedQuote.totalCost,
+        quoteFingerprint: acceptedQuote.quoteFingerprint,
+      };
+      attempt.current = guest
+        ? {
+            guest: true,
+            idempotencyKey: crypto.randomUUID(),
+            payload: { ...basePayload, fullName: name, phone, email, verificationCode },
+          }
+        : {
+            guest: false,
+            idempotencyKey: crypto.randomUUID(),
+            payload: basePayload,
+          };
+    }
+    const currentAttempt = attempt.current!;
     try {
-      idempotencyKey.current ??= crypto.randomUUID();
-      const booking = guest
+      const booking = currentAttempt.guest
         ? await createGuest.mutateAsync({
-            payload: { ...payload, fullName: name, phone, email, verificationCode },
-            idempotencyKey: idempotencyKey.current,
+            payload: currentAttempt.payload,
+            idempotencyKey: currentAttempt.idempotencyKey,
           })
-        : await createMember.mutateAsync({ payload, idempotencyKey: idempotencyKey.current });
+        : await createMember.mutateAsync({
+            payload: currentAttempt.payload,
+            idempotencyKey: currentAttempt.idempotencyKey,
+          });
       setSuccessCode(booking.bookingCode);
       setReplacement(null);
-      idempotencyKey.current = null;
+      setUncertain(false);
+      attempt.current = null;
     } catch (cause) {
       const response = isAxiosError<ApiResponse<PricePreviewDto>>(cause) ? cause.response : undefined;
       const nextQuote = response?.data?.data;
       if (response?.status === 409 && isQuote(nextQuote)) {
-        setReplacement({ quote: nextQuote, previousCost: acceptedQuote.totalCost });
-        idempotencyKey.current = null;
+        attempt.current = null;
+        setUncertain(false);
+        setReplacement({ quote: nextQuote, previousCost: currentAttempt.payload.totalCost });
         return;
       }
-      if (response?.status === 400) {
-        idempotencyKey.current = null;
+      const retrySame = !isAxiosError(cause) || !response || response.status >= 500;
+      setUncertain(retrySame);
+      if (!retrySame) {
+        attempt.current = null;
+      }
+      if (retrySame) {
+        setError("Chưa xác định được kết quả đặt sân. Chọn Thử lại để gửi lại cùng yêu cầu.");
+        return;
       }
       const apiFields = guest ? getApiFieldErrors(cause) : {};
       setFields(apiFields);
@@ -228,15 +266,15 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
         <p className={styles.notice} data-tone="danger" role="alert">{error}</p>
       )}
       <Button
-        type={replacement ? "button" : "submit"}
+        type={replacement && !uncertain ? "button" : "submit"}
         fullWidth
         loading={pending}
         disabled={!canSubmit}
-        onClick={replacement ? () => {
+        onClick={replacement && !uncertain ? () => {
           if (form.current?.reportValidity()) void submit(replacement.quote);
         } : undefined}
       >
-        {pending ? "Đang gửi yêu cầu…" : replacement ? "Xác nhận giá mới" : "Xác nhận đặt sân"}
+        {pending ? "Đang gửi yêu cầu…" : uncertain ? "Thử lại" : replacement ? "Xác nhận giá mới" : "Xác nhận đặt sân"}
       </Button>
       <span className="sr-only" role="status">{pending ? "Đang gửi yêu cầu đặt sân…" : ""}</span>
     </div>
@@ -299,6 +337,10 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
         className={styles.layout}
         onSubmit={event => {
           event.preventDefault();
+          if (uncertain && attempt.current) {
+            void submit();
+            return;
+          }
           if (quote && !replacement) void submit(quote);
         }}
       >
@@ -314,17 +356,17 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
               <div className={styles.fields}>
                 <GuestField
                   field="fullname" label="Họ và tên" autoComplete="name" value={name}
-                  error={fields.fullname} readOnly={pending}
+                  error={fields.fullname} readOnly={locked}
                   onChange={event => { setName(event.target.value); clearField("fullname"); }}
                 />
                 <GuestField
                   field="phone" label="Số điện thoại" type="tel" autoComplete="tel" value={phone}
-                  error={fields.phone} readOnly={pending}
+                  error={fields.phone} readOnly={locked}
                   onChange={event => { setPhone(event.target.value); clearField("phone"); }}
                 />
                 <GuestField
                   field="email" label="Email" type="email" autoComplete="email" autoCapitalize="none"
-                  value={email} error={fields.email} readOnly={pending}
+                  value={email} error={fields.email} readOnly={locked}
                   onChange={event => updateEmail(event.target.value)}
                 />
                 <div className={styles.verification}>
@@ -333,12 +375,12 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
                       field="verificationcode" label="Mã xác minh email" type="text"
                       inputMode="numeric" autoComplete="one-time-code" spellCheck={false}
                       value={verificationCode} error={fields.verificationcode}
-                      disabled={!codeRequested} readOnly={pending} hint="booking-code-hint"
+                      disabled={!codeRequested} readOnly={locked} hint="booking-code-hint"
                       onChange={event => { setVerificationCode(event.target.value); clearField("verificationcode"); }}
                     />
                     <Button
                       type="button" variant="outline" loading={codePending}
-                      disabled={!email || resendCooldown > 0 || pending}
+                      disabled={!email || resendCooldown > 0 || locked}
                       onClick={() => void requestCode()}
                     >
                       {codePending
