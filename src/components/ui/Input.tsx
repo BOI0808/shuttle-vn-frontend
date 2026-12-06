@@ -30,6 +30,7 @@ export function Input({
           </span>
         )}
         <input
+          data-ui-input=""
           type={resolvedType}
           className={cn(
             "h-[44px] w-full rounded-[8px] border border-line-strong bg-white font-sans text-[14px] leading-[20px] text-ink",

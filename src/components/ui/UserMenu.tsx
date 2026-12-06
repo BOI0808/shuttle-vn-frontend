@@ -76,7 +76,7 @@ export function UserMenu({
       >
         <span className={styles.accountInitial} aria-hidden="true">{initials}</span>
         <span className={styles.accountName}>{displayName}</span>
-        <ChevronDown size={16} aria-hidden />
+        <ChevronDown className={styles.accountChevron} size={16} aria-hidden />
       </button>
 
       <div id={panelId} hidden={!open} className={styles.accountPanel}>

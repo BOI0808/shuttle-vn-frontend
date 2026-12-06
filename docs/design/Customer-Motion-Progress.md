@@ -6,9 +6,10 @@
 
 | Phase | Trạng thái | Nội dung |
 | --- | --- | --- |
-| CM-00 | BLOCKED tại cổng nghiệm thu | Inventory, bằng chứng, giới hạn và kế hoạch thực hiện đã bàn giao |
-| CM-01 | Chờ phê duyệt | Nền motion và khung Customer |
-| CM-02 | Chờ phê duyệt | Lịch sân, đặt sân thành viên và vãng lai |
+| CM-00 | APPROVED | Inventory, bằng chứng, giới hạn và kế hoạch đã được Đinh Nhật Khôi phê duyệt |
+| CM-00-R1 | APPROVED | Đinh Nhật Khôi chấp nhận R1-B01–B03 và R1-L01–L06 |
+| CM-01 | READY FOR REVIEW | Nền motion và khung Customer |
+| CM-02 | Chưa bắt đầu | Lịch sân, đặt sân thành viên và vãng lai |
 | CM-03 | Chờ phê duyệt | Lịch sử và tra cứu |
 | CM-04 | Chờ phê duyệt | Hồ sơ và trợ lý |
 | CM-05 | Chờ phê duyệt | Đăng nhập, đăng ký và đặt mật khẩu |
@@ -20,4 +21,8 @@ Ba tệp JSON Phase 04 ngoài Git đã được tái tạo và khôi phục từ
 
 ## CM-00-R1 · 06/12/2026
 
-**READY FOR REVIEW.** R1 giữ nguyên SHA-256 của 3.291 tệp Phase 00–07 và CM-00. Đã tái hiện và giải thích sáu timeout Quick Lookup và timeout route scope. Bộ mới đạt 12/12 cấu hình Admin/Employee, ca lỗi/thử lại và hai probe đối chứng. Đã xác minh pressed token sau transition và ghi hover edge cùng reduced motion là hành vi baseline. Năm đối chiếu Kindstep trực tiếp vẫn BLOCKED, có mapping bằng chứng nội bộ. CM-00 chưa được phê duyệt chuyển phase. CM-01 chưa bắt đầu. [Kết quả R1](../../../Plan/customer-motion/CM-00-R1/test-results.md) · [Bản Progress khớp manifest CM-00](../../../Plan/customer-motion/CM-00-R1/cm-00-documents/Customer-Motion-Progress.md)
+**APPROVED.** R1 giữ nguyên SHA-256 của 3.291 tệp Phase 00–07 và CM-00. Đã tái hiện và giải thích sáu timeout Quick Lookup và timeout route scope. Bộ mới đạt 12/12 cấu hình Admin/Employee, ca lỗi/thử lại và hai probe đối chứng. Đã xác minh pressed token sau transition và ghi hover edge cùng reduced motion là hành vi baseline. Năm đối chiếu Kindstep trực tiếp vẫn BLOCKED, có mapping bằng chứng nội bộ. [Kết quả R1](../../../Plan/customer-motion/CM-00-R1/test-results.md) · [Bản Progress khớp manifest CM-00](../../../Plan/customer-motion/CM-00-R1/cm-00-documents/Customer-Motion-Progress.md)
+
+## CM-01 · 06/12/2026
+
+**READY FOR REVIEW.** Build production mới đã được xác minh. Playwright đạt 26/26 ca shell và 8/8 ca primitive, giữ parity ở 44 cặp ảnh, 12/12 ca staff mỗi build và 15/15 ca Quick Lookup. Type-check và API-error kiểm đúng. Lint giữ vấn đề baseline. SHA-256 của 3.377 tệp lịch sử được bảo toàn. **CM-02 chưa bắt đầu.** [Kết quả CM-01](../../../Plan/customer-motion/CM-01/test-results.md) · [Bản Progress khớp manifest R1](../../../Plan/customer-motion/CM-01/cm-00-r1-documents/Customer-Motion-Progress.md)

@@ -18,4 +18,8 @@ Nguồn khảo sát gồm route tree và source ở HEAD, [User Flows](User-Flow
 
 ## Bản cập nhật CM-00-R1 · 06/12/2026
 
-Admin/Employee HEAD và Figma static tiếp tục làm mốc. Khi kiểm parity, dùng dữ liệu Quick Lookup có hai trang, mở detail từ kết quả thật của fixture và kiểm focus, top layer, scroll lock, refetch và đổi route. Kết quả R1 xác nhận fixture CM-00 thiếu `createdAt` trong detail. Rail và các surface Admin còn chuyển động ở reduced; hover nút “Xóa lọc” có thể mất hit-test ở mép. CM-00 chờ nghiệm thu. CM-01 chưa bắt đầu. [Hồ sơ CM-00-R1](../../../Plan/customer-motion/CM-00-R1/README.md) · [Bản Context khớp manifest CM-00](../../../Plan/customer-motion/CM-00-R1/cm-00-documents/Customer-Motion-Context.md)
+Admin/Employee HEAD và Figma static tiếp tục làm mốc. Khi kiểm parity, dùng dữ liệu Quick Lookup có hai trang, mở detail từ kết quả thật của fixture và kiểm focus, top layer, scroll lock, refetch và đổi route. Kết quả R1 xác nhận fixture CM-00 thiếu `createdAt` trong detail. Rail và các surface Admin còn chuyển động ở reduced. Hover nút “Xóa lọc” có thể mất hit-test ở mép. [Hồ sơ CM-00-R1](../../../Plan/customer-motion/CM-00-R1/README.md) · [Bản Context khớp manifest CM-00](../../../Plan/customer-motion/CM-00-R1/cm-00-documents/Customer-Motion-Context.md)
+
+## CM-01 · 06/12/2026
+
+Đinh Nhật Khôi phê duyệt CM-00 và CM-00-R1, chấp nhận R1-B01–B03 và R1-L01–L06, và cho phép triển khai CM-01. Customer shell dùng token motion qua CSS Module, feedback giữ nguyên vùng bấm và disclosure đóng tức thì. Reduced motion áp dụng riêng cho primitive Customer trong phase. Build và Playwright đã kiểm Customer/Guest, hồi quy Admin/Employee và Auth. **CM-01 READY FOR REVIEW. CM-02 chưa bắt đầu.** [Hồ sơ CM-01](../../../Plan/customer-motion/CM-01/README.md) · [Bản Context khớp manifest R1](../../../Plan/customer-motion/CM-01/cm-00-r1-documents/Customer-Motion-Context.md)

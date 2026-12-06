@@ -4,6 +4,10 @@
   --customer-control-height: 2.75rem;
   --customer-control-radius: var(--radius-md);
   --customer-panel-radius: var(--radius-lg);
+  --customer-motion-feedback: 150ms;
+  --customer-motion-action: 200ms;
+  --customer-motion-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --customer-motion-arrive: cubic-bezier(0.22, 1, 0.36, 1);
 
   display: flex;
   min-height: 100vh;
@@ -113,8 +117,6 @@
   white-space: nowrap;
 }
 
-.headerLink:hover,
-.headerLink:active,
 .headerLink[aria-expanded="true"],
 .headerLink[data-current] {
   background: rgb(255 255 255 / 0.12);
@@ -134,11 +136,6 @@
   color: var(--color-text-inverse);
   font-weight: 600;
   white-space: nowrap;
-}
-
-.login:hover,
-.login:active {
-  background: var(--color-brand-active);
 }
 
 .mobileToggle {
@@ -165,11 +162,6 @@
   justify-content: flex-start;
   gap: 0.625rem;
   text-align: start;
-}
-
-.surfaceLink:hover,
-.surfaceLink:active {
-  background: var(--color-surface-soft);
 }
 
 .surfaceLink[aria-current] {
@@ -248,11 +240,6 @@
   color: var(--color-status-danger);
 }
 
-.logout:not(:disabled):hover,
-.logout:not(:disabled):active {
-  background: var(--color-status-danger-bg);
-}
-
 .logout:disabled {
   cursor: not-allowed;
   color: var(--color-text-muted);
@@ -289,11 +276,6 @@
   font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 0.2em;
-}
-
-.footerHotline:hover,
-.footerHotline:active {
-  color: var(--color-brand-strong);
 }
 
 @container customer-header (max-width: 22rem) {
@@ -352,5 +334,151 @@
 
   .accountName {
     max-width: 13rem;
+  }
+}
+
+.shell :is(.brand, .headerLink, .login, .surfaceLink, .footer a) {
+  transition: background-color var(--customer-motion-feedback) var(--customer-motion-standard),
+    color var(--customer-motion-feedback) var(--customer-motion-standard),
+    text-decoration-color var(--customer-motion-feedback) var(--customer-motion-standard);
+}
+
+.brand,
+.desktopNav .headerLink {
+  text-decoration: underline transparent;
+  text-underline-offset: 0.35em;
+}
+
+.desktopNav .headerLink[aria-current] {
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .brand:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .headerLink:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  .login:hover {
+    background: var(--color-brand-active);
+  }
+
+  .surfaceLink:not(:disabled, [aria-current]):hover {
+    background: var(--color-surface-soft);
+  }
+
+  .logout:not(:disabled):hover {
+    background: var(--color-status-danger-bg);
+  }
+
+  .footer a:hover {
+    color: var(--color-brand-strong);
+  }
+}
+
+.brand:active {
+  color: var(--color-brand-subtle);
+  text-decoration-color: currentColor;
+}
+
+.footer a:active {
+  color: var(--color-brand-active);
+}
+
+.headerLink:active {
+  background: rgb(255 255 255 / 0.2);
+}
+
+.login:active {
+  background: var(--color-brand-active);
+  color: var(--color-brand-subtle);
+}
+
+.surfaceLink:not(:disabled):active {
+  background: var(--color-brand-subtle);
+}
+
+.logout:not(:disabled):active {
+  background: var(--color-status-danger-bg);
+  color: var(--color-text-ink);
+}
+
+.shell .logout:disabled {
+  transition: none;
+}
+
+.accountChevron {
+  transition: rotate var(--customer-motion-action) var(--customer-motion-standard);
+}
+
+.accountTrigger[aria-expanded="true"] .accountChevron {
+  rotate: 180deg;
+}
+
+.main :global([data-ui-button]) {
+  /* Keep the original hit area at the center and at the edges. */
+  translate: none;
+  scale: none;
+  transition: background-color var(--customer-motion-feedback) var(--customer-motion-standard),
+    border-color var(--customer-motion-feedback) var(--customer-motion-standard),
+    color var(--customer-motion-feedback) var(--customer-motion-standard),
+    filter var(--customer-motion-feedback) var(--customer-motion-standard);
+}
+
+.main :global([data-ui-button]):not(:disabled, [aria-disabled="true"]):active {
+  filter: brightness(0.9);
+}
+
+.main :global([data-ui-input]),
+.main button[aria-haspopup="listbox"] {
+  /* Focus rings use box-shadow and should render on the first frame. */
+  transition: background-color var(--customer-motion-feedback) var(--customer-motion-standard),
+    border-color var(--customer-motion-feedback) var(--customer-motion-standard),
+    color var(--customer-motion-feedback) var(--customer-motion-standard);
+}
+
+.main button[aria-haspopup="listbox"]:not(:disabled):active {
+  background: var(--color-surface-soft);
+}
+
+.main button[aria-haspopup="listbox"] > span[aria-hidden="true"] {
+  transition: rotate var(--customer-motion-action) var(--customer-motion-standard);
+}
+
+.main :is(:global([data-ui-button]), :global([data-ui-input]), button[aria-haspopup="listbox"]):disabled,
+.main :global([data-ui-button])[aria-disabled="true"] {
+  transition: none;
+}
+
+.accountPanel:not([hidden], :focus-within),
+.mobileNav:not([hidden], :focus-within),
+.main :global([data-ui-motion="popover"]):not(:focus-within) {
+  animation: disclosureIn var(--customer-motion-action) var(--customer-motion-arrive);
+}
+
+/* Select inherits a longer global popover animation. Suppress it on keyboard entry. */
+.main :global([data-ui-motion="popover"]):focus-within {
+  animation: none;
+}
+
+@keyframes disclosureIn {
+  from { opacity: 0.75; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell {
+    --customer-motion-feedback: 0ms;
+    --customer-motion-action: 0ms;
+  }
+
+  .accountPanel:not([hidden]),
+  .mobileNav:not([hidden]),
+  .main :global([data-ui-motion="popover"]):not(:focus-within),
+  .main :global([data-ui-button]):disabled > :global(.animate-spin) {
+    animation: none;
   }
 }
