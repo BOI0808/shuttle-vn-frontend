@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MessageCircle } from "lucide-react";
 import { ChatPanel } from "@/components/chatbot/ChatPanel";
@@ -25,6 +25,35 @@ function ChatSession({ onOpen }: { onOpen: () => void }) {
   const [hasOpened, setHasOpened] = useState(false);
   const launcher = useRef<HTMLButtonElement>(null);
   const { messages, isStreaming, toolLabel, send, retry, reset } = useChat();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let frame = 0;
+
+    function checkTabFocus(event: KeyboardEvent) {
+      if (event.key !== "Tab" || event.defaultPrevented) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const panel = document.getElementById(PANEL_ID);
+        const target = document.activeElement;
+        if (!panel || !target || panel.contains(target) || target === document.body) return;
+
+        const bounds = panel.getBoundingClientRect();
+        const focus = target.getBoundingClientRect();
+        const covered = focus.width > 0 && focus.height > 0 && focus.left >= bounds.left &&
+          focus.right <= bounds.right && focus.top >= bounds.top && focus.bottom <= bounds.bottom;
+        if (covered && panel.contains(document.elementFromPoint(
+          focus.left + focus.width / 2, focus.top + focus.height / 2,
+        ))) setIsOpen(false);
+      });
+    }
+
+    document.addEventListener("keydown", checkTabFocus);
+    return () => {
+      document.removeEventListener("keydown", checkTabFocus);
+      cancelAnimationFrame(frame);
+    };
+  }, [isOpen]);
 
   function minimize() {
     setIsOpen(false);

@@ -1,5 +1,11 @@
 # Tiến độ refactor giao diện ShuttleVN
 
+**06/12/2026 · Đinh Nhật Khôi nghiệm thu có điều kiện dự án refactor UI/UX và phê duyệt Phase 07 trong phạm vi UI/UX.**
+
+- **UI/UX REFACTOR READINESS — CONDITIONALLY APPROVED.**
+- **UI/UX REFACTOR IMPLEMENTATION — COMPLETED (8/8 phases).**
+- **PRODUCTION RELEASE READINESS — BLOCKED.** Việc triển khai production cần phê duyệt riêng. Bằng chứng hiện có gồm kiểm tra trợ năng theo phạm vi audit và hồi quy bằng fixture. Tích hợp backend thật, trình đọc màn hình và thiết bị vật lý còn chờ xác minh. [Biên bản nghiệm thu](../../../Plan/phase-07-2026-12-05/release-readiness.md)
+
 03/12/2026 · **Phase 00 được Đinh Nhật Khôi phê duyệt có điều kiện.** Chủ dự án cho phép thực hiện riêng Phase 01 và chấp nhận bốn giới hạn baseline được ghi bên dưới. [Bối cảnh, inventory và tiêu chí](UI-Refactor-Context.md)
 
 | Phase | Trạng thái | Thay đổi trong repo frontend |
@@ -10,8 +16,8 @@
 | 03 · Court Discovery & Selection | Phê duyệt có điều kiện | `/courts`, lưới theo lịch Admin, chọn ngày và khung giờ |
 | 04 · Booking Experience | Phê duyệt có điều kiện | `/booking`, `/booking/guest`, tóm tắt sân, báo giá, OTP, lỗi và kết quả |
 | 05 · Booking Management & Lookup | Phê duyệt UI/UX có điều kiện | `/my-bookings`, `/lookup`, chi tiết, hóa đơn, hủy và đổi lịch khách |
-| 06 · Profile & AI Assistant | Chờ Đinh Nhật Khôi phê duyệt | `/profile`, trợ lý và vị trí nút mở trong thanh điều hướng khách |
-| 07 · Final Audit & Regression | Chưa bắt đầu | — |
+| 06 · Profile & AI Assistant | Phê duyệt UI/UX có điều kiện ngày 05/12/2026 | `/profile`, trợ lý và vị trí nút mở trong thanh điều hướng khách |
+| 07 · Final Audit & Regression | Hoàn tất và được phê duyệt UI/UX có điều kiện ngày 06/12/2026 | Reflow header khách, focus/SSE trợ lý, tương phản trường và mô tả xem trước avatar |
 
 ## Git lúc bắt đầu
 
@@ -265,7 +271,7 @@ Kiểm tra backend thật chỉ gồm GET lưới và chi tiết sân qua cổng
 
 ## Phase 06 · Hồ sơ và trợ lý AI · 05/12/2026
 
-**Chờ Đinh Nhật Khôi phê duyệt.** Frontend bắt đầu sạch ở `dcbe5b34af5e8c9cb3a43cf3268af1a1350cff19`. Backend `main` ở `c43935120a6d290a09b2f5b16e874afe8d589bb8` có sẵn một mục xóa log. Trạng thái backend đầu và cuối phiên trùng nhau. [Phạm vi và patch](../../../Plan/phase-06-2026-12-05/scope-check.txt)
+**Đinh Nhật Khôi phê duyệt có điều kiện phần UI/UX ngày 05/12/2026 và ủy quyền Phase 07.** Frontend bắt đầu sạch ở `dcbe5b34af5e8c9cb3a43cf3268af1a1350cff19`. Backend `main` ở `c43935120a6d290a09b2f5b16e874afe8d589bb8` có sẵn một mục xóa log. Trạng thái backend đầu và cuối phiên trùng nhau. [Phạm vi và patch](../../../Plan/phase-06-2026-12-05/scope-check.txt)
 
 ### Triển khai
 
@@ -280,3 +286,21 @@ Kiểm tra backend thật chỉ gồm GET lưới và chi tiết sân qua cổng
 - Hit-test baseline tái hiện nút cũ che tâm nhãn thanh toán ở 320 px và giao với vùng hotline, xác nhận đặt sân ở các vị trí cuộn đã đo. Bản cuối có 0 giao điểm trong mẫu launcher đóng. Kiểm tra thêm ngày, SlotPopup, chi tiết, hóa đơn, hủy, đổi lịch, menu khách, OTP và xác nhận đặt sân bằng fixture. Fixture SSE xác nhận payload, nhiều delta, tool, done, error, giới hạn ký tự/lịch sử, 429 và thời gian chờ, thử lại, timeout, hủy và reset phiên. [Hit-test](../../../Plan/phase-06-2026-12-05/playwright/after/widget-overlap.json) · [Tương tác](../../../Plan/phase-06-2026-12-05/playwright/interactions/interaction-manifest.json) · [Mạng đã lược dữ liệu](../../../Plan/phase-06-2026-12-05/playwright/interactions/sanitized-network.json)
 - Bốn bộ hồi quy shell, auth, lịch sân và đặt sân đều qua. Bảy ảnh nội bộ Admin/Employee khớp từng pixel với Phase 05. Ở 15 ảnh đối chiếu trước–sau của cổng khách, thay đổi chính nằm ở launcher cũ và cụm header mới. Bốn ảnh Guest rộng 375/390 px có thêm 136 pixel sai khác ở mép các nút header. Ba ảnh auth có 20–45 pixel khác ở mép bo so với Phase 05. Nội dung chính của các ảnh khách đối chiếu khớp từng pixel ngoài vùng widget. [Đối chiếu vùng](../../../Plan/phase-06-2026-12-05/playwright/region-comparison.json) · [Bộ hồi quy](../../../Plan/phase-06-2026-12-05/playwright/protected-comparison.json)
 - `npm run type-check`, `npm run check:api-error` (17 trường hợp), `npm run build` và `git diff --check` qua. `next lint` lỗi baseline. Phiên thật, xác minh CSRF phía máy chủ, ghi backend, nhà cung cấp AI, trình đọc màn hình và bàn phím trên thiết bị vật lý chưa được kiểm chứng. Giữ các việc riêng trước phát hành của Phase 05 về OTP, idempotency và quyền tra cứu. [Log và cách chạy lại](../../../Plan/phase-06-2026-12-05/README.md)
+
+## Phase 07 · Final Audit & Regression · 05/12/2026
+
+Frontend bắt đầu sạch tại `refactor/ui-refactor` ở `46446ae42637bc4be81b3890e516085e95ed20bd`. Backend `main` ở `c43935120a6d290a09b2f5b16e874afe8d589bb8` có mục xóa log từ trước. [Phạm vi Git](../../../Plan/phase-07-2026-12-05/git-scope-check.md)
+
+### Kết quả audit ngày 05/12/2026
+
+- Bảy viewport dùng dữ liệu thông thường và dài. Đã sửa lỗi menu desktop gây tràn ngang ở 768 px khi phóng cỡ chữ gốc 200%, focus tra cứu bị trợ lý che ở 320 px, viền trường thiếu tương phản, mô tả ảnh xem trước thiếu đích và thông báo hoàn tất SSE chưa chứa câu trả lời. [Ảnh](../../../Plan/phase-07-2026-12-05/screenshot-overview.md) · [Trợ năng](../../../Plan/phase-07-2026-12-05/accessibility-results.md)
+- Hồi quy Phase 01–06 đi qua các bộ fixture của từng phase. Phase 05 đạt 26/26 và Phase 06 đạt 18/18 tương tác cộng 24/24 kiểm tra ảnh/định vị. Các ảnh Admin/Employee đã duyệt được đối chiếu lại, và các route nội bộ được kiểm tra bằng fixture desktop/mobile. [Hồi quy](../../../Plan/phase-07-2026-12-05/regression-manifest.md) · [Bảo vệ Admin/Employee](../../../Plan/phase-07-2026-12-05/protected-ui-comparison.md)
+- `npm run type-check`, `npm run check:api-error`, `npm run build` và `git diff --check` chạy qua. `next lint` tiếp tục lỗi baseline trên Next.js 16.3.8. ESLint hiện thiếu cấu hình dự án. Figma MCP trả metadata và token. Impeccable 0.1.32 lỗi quyền cache, detector 0.1.27 chạy và các playbook được áp dụng thủ công. [Log và cách chạy lại](../../../Plan/phase-07-2026-12-05/README.md)
+- Đề xuất nghiệm thu UI/UX có điều kiện. Production bị chặn do chưa kiểm chứng tích hợp P0 với môi trường test an toàn và kiểm tra tĩnh chưa thấy xác thực antiforgery trong source backend. Hai bộ unit test backend chạy qua 68 trường hợp. [Tích hợp](../../../Plan/phase-07-2026-12-05/integration-results.md) · [Điều kiện nghiệm thu](../../../Plan/phase-07-2026-12-05/release-readiness.md)
+
+### Bàn giao ngày 06/12/2026
+
+- Giới hạn gửi lại OTP QuickBooking ghi nhận ở Phase 04 đã được xử lý. Bản hiện tại cho gửi lại cùng email sau thời gian chờ và dùng khóa mới khi gửi lại mã đã sửa sau HTTP 400 (`9f9df8e`). Backend cho cấp lại mã và bỏ lưu phản hồi lỗi validation vào bảng idempotency (`1cdf083`). Kịch bản email và OTP thật vẫn chờ kiểm chứng. Idempotency khi chưa rõ kết quả đặt sân và báo giá thay đổi vẫn là phát hiện còn mở. [Đối chiếu tích hợp](../../../Plan/phase-07-2026-12-05/integration-results.md)
+- Đối chiếu liên hệ tùy chọn ở trình duyệt là hành vi lịch sử của Phase 05. Tra cứu hiện xác minh liên hệ phía máy chủ, dùng DTO công khai rút gọn và áp dụng giới hạn tần suất (`dcbe5b3`, `c439351`). Quyền riêng tư và giới hạn tần suất trên API test vẫn chờ kiểm chứng. [Đối chiếu tích hợp](../../../Plan/phase-07-2026-12-05/integration-results.md)
+- Lỗi tràn ngang của lịch sử đặt sân và hồ sơ đã được xử lý lần lượt ở Phase 05 và Phase 06. Nút mở trợ lý ở header khách. Các kết quả hồi quy và trợ năng Phase 07 mô tả bản bàn giao. [Hồi quy](../../../Plan/phase-07-2026-12-05/regression-manifest.md) · [Trợ năng](../../../Plan/phase-07-2026-12-05/accessibility-results.md)
+- Các mục còn mở thuộc công việc riêng trước phát hành gồm xác thực antiforgery phía máy chủ, idempotency khi báo giá đổi sau yêu cầu chưa rõ kết quả, tích hợp thật phiên/vai trò/quyền sở hữu/CSRF, OTP/email, tra cứu công khai, giao dịch đặt/hủy/đổi lịch, hồ sơ/đổi mật khẩu và AI SSE/cô lập dữ liệu. Kiểm tra thiết bị vật lý, trình đọc màn hình và lỗi lint hiện có cũng còn mở. [Danh mục bàn giao](../../../Plan/phase-07-2026-12-05/release-readiness.md) · [Patch UTF-8 Phase 07](../../../Plan/phase-07-2026-12-05/phase-07.patch)

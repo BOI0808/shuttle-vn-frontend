@@ -44,7 +44,7 @@ export function ChatPanel({
   const latest = messages.at(-1);
   const status = isStreaming
     ? latest?.content ? "Trợ lý đang trả lời…" : toolLabel ?? "Đang kết nối trợ lý…"
-    : latest?.role === "assistant" && latest.status === "done" ? "Trợ lý đã trả lời." : "";
+    : latest?.role === "assistant" && latest.status === "done" ? `Trợ lý đã trả lời. ${latest.content}` : "";
 
   useEffect(() => {
     if (open) title.current?.focus({ preventScroll: true });

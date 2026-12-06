@@ -31,7 +31,7 @@
 
 .panel {
   --chat-bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--chat-keyboard-inset, 0px));
-  --chat-top: max(64px, calc(72px - var(--chat-keyboard-inset, 0px)), env(safe-area-inset-top));
+  --chat-top: max(4rem, calc(4.5rem - var(--chat-keyboard-inset, 0px)), env(safe-area-inset-top));
 
   position: fixed;
   z-index: 40;
@@ -196,6 +196,10 @@
 
 .composer .composerInput {
   font-size: 16px;
+}
+
+.composer .composerInput:not(:disabled, :focus) {
+  border-color: color-mix(in srgb, var(--color-border-input) 40%, var(--color-text-muted));
 }
 
 .panel button[data-ui-button] {

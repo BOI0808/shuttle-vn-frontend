@@ -62,6 +62,11 @@
   gap: 12px;
 }
 
+.toolbar input:not(:disabled, :focus, [aria-invalid="true"]),
+.lookup input:not(:disabled, :focus, [aria-invalid="true"]) {
+  border-color: color-mix(in srgb, var(--color-border-input) 40%, var(--color-text-muted));
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;

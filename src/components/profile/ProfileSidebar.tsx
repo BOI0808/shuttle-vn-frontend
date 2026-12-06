@@ -56,6 +56,7 @@ export function ProfileSidebar() {
       >
         Chọn ảnh xem trước
       </Button>
+      <span id="profile-avatar-note" className="sr-only">Ảnh chỉ dùng để xem trước trên thiết bị này.</span>
       <input ref={fileInput} type="file" accept="image/*" hidden onChange={handleAvatarChange} />
     </aside>
   );
