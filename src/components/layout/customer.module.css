@@ -34,7 +34,7 @@
   top: 0;
   z-index: 50;
   container: customer-header / inline-size;
-  background: var(--color-text-ink);
+  background: #1A1F2E;
   color: var(--color-text-inverse);
   font-size: 0.875rem;
   line-height: 1.25rem;
@@ -50,6 +50,7 @@
 
 .brand {
   flex: none;
+  gap: 0.625rem;
   font-family: var(--font-display), var(--font-inter), sans-serif;
   font-size: 1.125rem;
   font-weight: 500;
@@ -108,8 +109,7 @@
   white-space: nowrap;
 }
 
-.desktopNav,
-.headerHotline {
+.desktopNav {
   display: none;
 }
 
@@ -168,14 +168,6 @@
   background: var(--color-brand-subtle);
   color: var(--color-brand-strong);
   font-weight: 600;
-}
-
-.mobileHotline {
-  justify-content: space-between;
-  border-top: 1px solid var(--color-border-line);
-  border-radius: 0;
-  color: var(--color-brand-strong);
-  font-weight: 500;
 }
 
 .account {
@@ -309,8 +301,7 @@
     margin-inline-end: clamp(0.5rem, calc((100vw - 48rem) / 7), 7rem);
   }
 
-  .desktopNav,
-  .headerHotline {
+  .desktopNav {
     display: flex;
   }
 

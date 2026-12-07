@@ -5,6 +5,7 @@ import type { PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Avatar } from "@/components/ui/Avatar";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { useAuth } from "@/hooks/useAuth";
 import { useAuthStore } from "@/stores/auth.store";
 import type { UserRole } from "@/types";
@@ -205,9 +206,7 @@ export function AdminSidebar({ isOpen, isCollapsed, onClose, onToggleCollapse }:
             className={cn("flex min-h-(--admin-control-min-size) min-w-0 items-center gap-2.5 rounded-(--admin-radius-control) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-brand-primary)", isCollapsed && "lg:w-(--admin-control-min-size) lg:justify-center")}
             aria-label={role === "Employee" ? "ShuttleVN - Lịch sân" : "ShuttleVN Admin - Bảng điều khiển"}
           >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-(--admin-radius-control) bg-(--color-brand-strong) text-white">
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">sports_tennis</span>
-            </span>
+            <BrandMark />
             <span className={cn("truncate font-display text-[18px] leading-6 font-semibold", isCollapsed && "lg:sr-only")}>
               ShuttleVN
             </span>

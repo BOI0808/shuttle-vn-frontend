@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 
 import { ChatWidget } from "@/components/chatbot/ChatWidget";
-import { HotlineLink } from "@/components/ui/HotlineLink";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { LoginButton } from "@/components/ui/LoginButton";
 import { UserMenu } from "@/components/ui/UserMenu";
 import { useAuth } from "@/hooks/useAuth";
@@ -93,6 +93,7 @@ export function CustomerNav() {
     >
       <div className={cn(styles.container, styles.headerRow)}>
         <Link href="/courts" className={cn(styles.control, styles.brand)}>
+          <BrandMark />
           ShuttleVN
         </Link>
 
@@ -102,7 +103,6 @@ export function CustomerNav() {
 
         <div className={styles.headerActions}>
           <ChatWidget onOpen={() => setPanel(null)} />
-          <HotlineLink variant="number" className={cn(styles.control, styles.headerHotline, styles.headerLink)} />
           {user ? (
             <UserMenu
               avatarUrl={user.avatarUrl}
@@ -138,10 +138,6 @@ export function CustomerNav() {
       >
         <div className={styles.container}>
           {renderLinks(true)}
-          <HotlineLink
-            variant="support"
-            className={cn(styles.control, styles.surfaceLink, styles.mobileHotline)}
-          />
         </div>
       </nav>
     </header>
