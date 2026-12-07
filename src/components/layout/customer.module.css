@@ -334,7 +334,6 @@
   transition-timing-function: var(--customer-motion-standard);
 }
 
-.brand,
 .desktopNav .headerLink {
   text-decoration: underline transparent;
   text-underline-offset: 0.35em;
@@ -345,10 +344,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .brand:hover {
-    text-decoration-color: currentColor;
-  }
-
   .headerLink:hover {
     background: rgb(255 255 255 / 0.12);
   }
@@ -372,7 +367,6 @@
 
 .brand:active {
   color: var(--color-brand-subtle);
-  text-decoration-color: currentColor;
 }
 
 .footer a:active {
