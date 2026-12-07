@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Avatar } from "@/components/ui/Avatar";
 import { BackLink } from "@/components/ui/BackLink";
+import { AvatarActions } from "@/components/profile/AvatarActions";
 import { ProfileInfoForm } from "@/components/profile/ProfileInfoForm";
 import { ChangePasswordForm } from "@/components/profile/ChangePasswordForm";
 import { USER_ROLE_LABEL } from "@/config/app";
@@ -15,7 +17,6 @@ export default function AccountClient() {
   const [activeTab, setActiveTab] = useState<AccountTab>("info");
 
   const fullName = user?.fullName?.trim() || "Tài khoản quản trị";
-  const initials = fullName.charAt(0).toUpperCase();
   const roleLabel = user ? USER_ROLE_LABEL[user.role] : "Quản trị viên";
   const workspaceHref = user?.role === "Admin" ? "/dashboard" : "/schedule";
   const workspaceLabel = user?.role === "Admin" ? "Về bảng điều khiển" : "Về lịch sân";
@@ -39,9 +40,12 @@ export default function AccountClient() {
         {/* Admin / Staff identity summary */}
         <aside className="rounded-[12px] border border-line bg-white p-5 shadow-xs">
           <div className="flex flex-col items-center border-b border-line pb-5 text-center">
-            <div className="flex size-20 items-center justify-center rounded-full bg-brand-soft font-display text-[26px] font-semibold text-brand-strong">
-              {initials}
-            </div>
+            <Avatar
+              name={fullName}
+              avatarUrl={user?.avatarUrl}
+              size={80}
+              className="size-20 bg-brand-soft font-display text-[26px] font-semibold text-brand-strong"
+            />
             <p className="mt-3.5 font-display text-[17px] font-semibold text-ink">
               {fullName}
             </p>
@@ -52,6 +56,7 @@ export default function AccountClient() {
               <span className="size-1.5 rounded-full bg-brand-strong" aria-hidden="true" />
               {roleLabel}
             </span>
+            <AvatarActions className="mt-4 justify-center" />
           </div>
 
           <dl className="mt-4 space-y-3 text-[13px]">

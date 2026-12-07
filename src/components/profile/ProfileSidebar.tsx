@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { Button } from "@/components/ui/Button";
+import { AvatarActions } from "@/components/profile/AvatarActions";
+import { Avatar } from "@/components/ui/Avatar";
 import { USER_ROLE_LABEL } from "@/config/app";
 import { useMyBookings } from "@/hooks/useBooking";
 import { useAuthStore } from "@/stores/auth.store";
@@ -10,59 +10,20 @@ import styles from "./profile.module.css";
 
 export function ProfileSidebar() {
   const user = useAuthStore((state) => state.user);
-  const fileInput = useRef<HTMLInputElement>(null);
-  const [avatarFile, setAvatarFile] = useState<File>();
-  const [avatarPreview, setAvatarPreview] = useState<string>();
-
-  useEffect(() => {
-    if (!avatarFile) return;
-    const url = URL.createObjectURL(avatarFile);
-    setAvatarPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [avatarFile]);
-
-  function handleAvatarChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0];
-    if (file) setAvatarFile(file);
-    event.currentTarget.value = "";
-  }
 
   const fullName = user?.fullName?.trim() || "Người dùng";
-  const initials = Array.from(fullName)[0]?.toLocaleUpperCase("vi") || "N";
   const role = user ? USER_ROLE_LABEL[user.role] : "Khách hàng";
 
   return (
     <aside aria-label="Tóm tắt tài khoản" className={`${styles.panel} ${styles.summary}`}>
       <div className={styles.identity}>
-        <div className={styles.avatar}>
-          {avatarPreview ? (
-            // The selected file is a local object URL.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={avatarPreview}
-              src={avatarPreview}
-              alt="Ảnh đại diện xem trước"
-              onLoad={(event) => { event.currentTarget.dataset.loaded = ""; }}
-            />
-          ) : (
-            <span aria-hidden="true">{initials}</span>
-          )}
-        </div>
+        <Avatar name={fullName} avatarUrl={user?.avatarUrl} size={48} className={styles.avatar} />
         <div className="min-w-0">
           <p className={styles.accountName}>{fullName}</p>
           <p className={styles.hint}>{role}</p>
         </div>
       </div>
-      <Button
-        type="button"
-        variant="outline"
-        aria-describedby="profile-avatar-note"
-        onClick={() => fileInput.current?.click()}
-      >
-        Chọn ảnh xem trước
-      </Button>
-      <span id="profile-avatar-note" className="sr-only">Ảnh chỉ dùng để xem trước trên thiết bị này.</span>
-      <input ref={fileInput} type="file" accept="image/*" hidden onChange={handleAvatarChange} />
+      <AvatarActions className={styles.avatarActions} />
     </aside>
   );
 }

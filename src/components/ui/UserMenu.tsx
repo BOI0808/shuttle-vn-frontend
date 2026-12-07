@@ -5,10 +5,11 @@ import Link from "next/link";
 import { ChevronDown, History, LogOut, UserRound } from "lucide-react";
 
 import styles from "@/components/layout/customer.module.css";
+import { Avatar } from "@/components/ui/Avatar";
 import { cn } from "@/utils";
 
 interface UserMenuProps {
-  initials: string;
+  avatarUrl?: string | null;
   displayName: string;
   pathname: string;
   open: boolean;
@@ -18,7 +19,7 @@ interface UserMenuProps {
 }
 
 export function UserMenu({
-  initials,
+  avatarUrl,
   displayName,
   pathname,
   open,
@@ -74,7 +75,7 @@ export function UserMenu({
         data-current={pathname === "/profile" ? "" : undefined}
         className={cn(styles.control, styles.headerLink, styles.accountTrigger)}
       >
-        <span className={styles.accountInitial} aria-hidden="true">{initials}</span>
+        <Avatar name={displayName} avatarUrl={avatarUrl} size={32} className={styles.accountAvatar} />
         <span className={styles.accountName}>{displayName}</span>
         <ChevronDown className={styles.accountChevron} size={16} aria-hidden />
       </button>

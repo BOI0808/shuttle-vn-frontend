@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { QUERY_KEYS } from "@/config/app";
 import { authService } from "@/services";
 import { useAuthStore } from "@/stores/auth.store";
 import {
@@ -29,6 +30,7 @@ export function useAuth() {
     },
 
     onSuccess: (authUser) => {
+      queryClient.setQueryData(QUERY_KEYS.authProfile, authUser);
       setUser(authUser);
 
       if (authUser.role === "Admin") {

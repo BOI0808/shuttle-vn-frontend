@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AuthField } from "@/components/auth/AuthField";
 import { Button } from "@/components/ui/Button";
+import { QUERY_KEYS } from "@/config/app";
 import { useAuthStore } from "@/stores/auth.store";
 import { authService } from "@/services";
 import { getErrorMessage } from "@/utils";
@@ -20,6 +21,7 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export function ProfileInfoForm() {
+  const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
   const [isEditing, setIsEditing] = useState(false);
@@ -35,8 +37,11 @@ export function ProfileInfoForm() {
   const update = useMutation({
     mutationFn: (data: FormData) => authService.updateProfile(data),
     onSuccess: (authUser) => {
-      if (useAuthStore.getState().user?.accountId !== authUser.accountId) return;
-      setUser(authUser);
+      const current = useAuthStore.getState().user;
+      if (current?.accountId !== authUser.accountId) return;
+      const updated = { ...authUser, avatarUrl: current.avatarUrl };
+      setUser(updated);
+      queryClient.setQueryData(QUERY_KEYS.authProfile, updated);
       setSaved(true);
       moveFocus.current = true;
       setIsEditing(false);

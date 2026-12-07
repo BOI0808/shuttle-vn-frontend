@@ -64,31 +64,25 @@
 }
 
 .avatar {
-  display: grid;
   width: 48px;
   height: 48px;
-  flex: none;
-  place-items: center;
-  overflow: clip;
-  border-radius: var(--radius-full);
   background: var(--color-brand-subtle);
   color: var(--color-brand-strong);
   font-size: 20px;
   font-weight: 600;
 }
 
-.avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .avatar > span {
+    transition: transform var(--motion-rail) var(--motion-arrive);
+  }
 
-.avatar > :is(img, span) {
-  transition: transform var(--motion-rail) var(--motion-arrive);
-}
+  .avatar > img {
+    transition: opacity var(--motion-action) var(--motion-arrive),
+      transform var(--motion-rail) var(--motion-arrive);
+  }
 
-@media (hover: hover) and (pointer: fine) {
-  .summary:has(> button:hover) .avatar > :is(img, span) {
+  .summary:has(.avatarActions > button:first-child:enabled:hover) .avatar > :is(img, span) {
     transform: scale(1.1);
   }
 }
@@ -301,8 +295,7 @@
   transition: background-color var(--motion-feedback) var(--motion-standard);
 }
 
-.page .settings > .panel[role="tabpanel"]:not([hidden]),
-.page .avatar img[data-loaded] {
+.page .settings > .panel[role="tabpanel"]:not([hidden]) {
   animation: profileReveal var(--motion-action) var(--motion-arrive);
 }
 

@@ -32,7 +32,6 @@ export function CustomerNav() {
 
   const mobileOpen = panel === "navigation";
   const displayName = user?.fullName?.trim() || "Khách";
-  const initials = displayName.split(/\s+/).at(-1)?.charAt(0).toUpperCase() || "K";
   const setAccountOpen = useCallback((open: boolean) => {
     setPanel((current) => open ? "account" : current === "account" ? null : current);
   }, []);
@@ -106,7 +105,7 @@ export function CustomerNav() {
           <HotlineLink variant="number" className={cn(styles.control, styles.headerHotline, styles.headerLink)} />
           {user ? (
             <UserMenu
-              initials={initials}
+              avatarUrl={user.avatarUrl}
               displayName={displayName}
               pathname={pathname}
               open={panel === "account"}

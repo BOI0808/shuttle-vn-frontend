@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Avatar } from "@/components/ui/Avatar";
 import { useAuth } from "@/hooks/useAuth";
 import { useAuthStore } from "@/stores/auth.store";
 import type { UserRole } from "@/types";
@@ -87,7 +88,6 @@ export function AdminSidebar({ isOpen, isCollapsed, onClose, onToggleCollapse }:
   const tooltipRef = useRef<HTMLDivElement>(null);
 
   const displayName = user?.fullName?.trim() || "ShuttleVN Admin";
-  const initials = displayName.split(" ").pop()?.charAt(0).toUpperCase() ?? "S";
   const subtitle = user?.email || (role === "Employee" ? "Nhân viên" : "Quản trị viên");
   const collapseLabel = isCollapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên";
   const accountLabel = `Tùy chọn tài khoản · ${displayName}`;
@@ -332,9 +332,12 @@ export function AdminSidebar({ isOpen, isCollapsed, onClose, onToggleCollapse }:
               isCollapsed && "lg:justify-center lg:p-2"
             )}
           >
-            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--color-brand-subtle) text-sm font-semibold text-(--color-brand-strong)">
-              {initials}
-            </span>
+            <Avatar
+              name={displayName}
+              avatarUrl={user?.avatarUrl}
+              size={36}
+              className="size-9 bg-(--color-brand-subtle) text-sm font-semibold text-(--color-brand-strong)"
+            />
             <span className={cn("min-w-0 flex-1", isCollapsed && "lg:sr-only")}>
               <span className="block truncate text-[length:var(--admin-label-size)] leading-(--admin-label-leading) font-semibold">{displayName}</span>
               <span className="block truncate text-[length:var(--admin-caption-size)] leading-(--admin-metadata-leading) text-(--admin-ink-secondary)">{subtitle}</span>

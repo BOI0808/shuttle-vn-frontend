@@ -202,13 +202,9 @@
   white-space: nowrap;
 }
 
-.accountInitial {
-  display: grid;
-  width: 1.75rem;
-  height: 1.75rem;
-  flex: none;
-  place-items: center;
-  border-radius: var(--radius-full);
+.accountAvatar {
+  width: 2rem;
+  height: 2rem;
   background: var(--color-brand-subtle);
   color: var(--color-brand-strong);
   font-size: 0.75rem;
@@ -297,10 +293,6 @@
 }
 
 @container customer-header (min-width: 30rem) {
-  .accountInitial {
-    display: none;
-  }
-
   .accountName {
     display: block;
   }
