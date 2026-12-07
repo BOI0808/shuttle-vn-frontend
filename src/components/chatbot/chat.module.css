@@ -30,6 +30,11 @@
 }
 
 .panel {
+  /* The portal attaches to body, outside the Customer motion token scope. */
+  --chat-motion-feedback: 150ms;
+  --chat-motion-action: 200ms;
+  --chat-motion-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --chat-motion-arrive: cubic-bezier(0.22, 1, 0.36, 1);
   --chat-bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--chat-keyboard-inset, 0px));
   --chat-top: max(4rem, calc(4.5rem - var(--chat-keyboard-inset, 0px)), env(safe-area-inset-top));
 
@@ -209,7 +214,50 @@
   translate: none;
   scale: none;
   box-shadow: none;
-  transition-property: background-color, border-color, color;
+}
+
+.launcher {
+  transition: background-color var(--customer-motion-feedback) var(--customer-motion-standard);
+}
+
+.launcher:active {
+  background-color: rgb(255 255 255 / 0.2);
+}
+
+.panel :is(.panelActions button, button[data-ui-button], .composerInput) {
+  transition: background-color var(--chat-motion-feedback) var(--chat-motion-standard),
+    border-color var(--chat-motion-feedback) var(--chat-motion-standard),
+    color var(--chat-motion-feedback) var(--chat-motion-standard);
+}
+
+.panelActions button:active {
+  background-color: var(--color-brand-subtle);
+}
+
+.disclaimer a {
+  transition: color var(--chat-motion-feedback) var(--chat-motion-standard);
+}
+
+.disclaimer a:is(:hover, :active) {
+  color: var(--color-brand-active);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel:not([hidden]) {
+    animation: panelReveal var(--chat-motion-action) var(--chat-motion-arrive);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    --chat-motion-feedback: 0ms;
+    --chat-motion-action: 0ms;
+  }
+}
+
+@keyframes panelReveal {
+  from { opacity: 0.92; }
+  to { opacity: 1; }
 }
 
 @media (min-width: 48rem) {

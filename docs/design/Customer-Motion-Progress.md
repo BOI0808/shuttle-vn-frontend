@@ -10,10 +10,10 @@
 | CM-00-R1 | APPROVED | Đinh Nhật Khôi chấp nhận R1-B01–B03 và R1-L01–L06 |
 | CM-01 | APPROVED | Nền motion và khung Customer, đã audit độc lập |
 | CM-02 | APPROVED | Lịch sân, đặt sân thành viên và vãng lai, đã audit độc lập |
-| CM-03 | BLOCKED | Motion đã triển khai. Native Escape có thể đóng dialog đổi lịch khi kết quả chưa xác định trên cả hai build |
-| CM-03-R1 | READY FOR REVIEW | Native close guard và retry đã kiểm trên production build R1, chờ nghiệm thu |
-| CM-04 | Chưa bắt đầu | Hồ sơ và trợ lý |
-| CM-05 | Chờ phê duyệt | Đăng nhập, đăng ký và đặt mật khẩu |
+| CM-03 | CONDITIONALLY APPROVED | Đinh Nhật Khôi nghiệm thu có điều kiện cùng CM-03-R1 |
+| CM-03-R1 | CONDITIONALLY APPROVED | Native close guard và retry đã được chấp nhận trong phạm vi kiểm |
+| CM-04 | READY FOR REVIEW | Motion Hồ sơ và Trợ lý AI đã kiểm trên candidate production |
+| CM-05 | Chưa bắt đầu | Đăng nhập, đăng ký và đặt mật khẩu |
 | CM-06 | Chờ phê duyệt | Motion audit cuối và hồi quy |
 
 Hai repository và phạm vi file được đối chiếu với thời điểm bắt đầu. Tài liệu, script và ảnh CM-00 nằm trong [hồ sơ bên ngoài repo](../../../Plan/customer-motion/CM-00/README.md). Mỗi phase triển khai cần phê duyệt riêng. [Kiểm tra Git](../../../Plan/customer-motion/CM-00/git-baseline.md)
@@ -34,8 +34,12 @@ Ba tệp JSON Phase 04 ngoài Git đã được tái tạo và khôi phục từ
 
 ## CM-03 · 06/12/2026
 
-**BLOCKED.** Candidate `yf85-x0sUM68uD_PIGFep` qua build, type-check, API-error, 26/26 ca lịch sử và tra cứu gốc, 17 ca bổ sung và 8/8 ca paint dialog trên mỗi build. Quick Lookup đạt 15/15 ca mỗi build và 15/15 cặp ảnh ổn định trùng pixel. 119/119 cặp visual CM-03 khớp computed geometry/style. Probe lặp Escape tái hiện native cancel không thể chặn trong trạng thái uncertain trên hai build. **CM-04 chưa bắt đầu.** [Kết quả CM-03](../../../Plan/customer-motion/CM-03/test-results.md) · [Bản Progress khớp manifest CM-02](../../../Plan/customer-motion/CM-03/cm-02-documents/Customer-Motion-Progress.md)
+**CONDITIONALLY APPROVED.** Candidate `yf85-x0sUM68uD_PIGFep` qua build, type-check, API-error, 26/26 ca lịch sử và tra cứu gốc, 17 ca bổ sung và 8/8 ca paint dialog trên mỗi build. Quick Lookup đạt 15/15 ca mỗi build và 15/15 cặp ảnh ổn định trùng pixel. 119/119 cặp visual CM-03 khớp computed geometry/style. Probe lặp Escape tái hiện lỗi uncertain đã xử lý trong R1. [Kết quả CM-03](../../../Plan/customer-motion/CM-03/test-results.md) · [Bản Progress khớp manifest CM-02](../../../Plan/customer-motion/CM-03/cm-02-documents/Customer-Motion-Progress.md)
 
 ## CM-03-R1 · 06/12/2026
 
-**READY FOR REVIEW.** Build `1uiB0ymfYAKQUgeZ7b_W-` giữ native dialog và nút Thử lại qua chuỗi Escape từng làm mất retry trên Edge. Network abort và HTTP 503 dùng cùng payload và idempotency key khi thử lại. Quick Lookup đạt 15/15, CM-03 history/lookup 26/26 và paint dialog 8/8. Fallback thiếu `closedBy` được kiểm bằng mô phỏng, còn browser thật thiếu API và thiết bị mobile thật nằm trong giới hạn xác minh. CM-03 chờ Đinh Nhật Khôi nghiệm thu. CM-04 chưa bắt đầu. [Kết quả CM-03-R1](../../../Plan/customer-motion/CM-03-R1/test-results.md) · [Bản Progress khớp manifest CM-03](../../../Plan/customer-motion/CM-03-R1/cm-03-documents/Customer-Motion-Progress.md)
+**CONDITIONALLY APPROVED.** Build `1uiB0ymfYAKQUgeZ7b_W-` giữ native dialog và nút Thử lại qua chuỗi Escape từng làm mất retry trên Edge. Đinh Nhật Khôi đối chiếu 1.104 mục manifest, tái dựng hai source và hai tài liệu từ diff, xác nhận 3.672 artifact qua các ZIP trước và cho phép CM-04. Các giới hạn CM03-L01–L05 được nghiệm thu cùng R1. Checklist CM-06 ghi fallback ở browser thiếu `closedBy`, Firefox/WebKit, mobile thật, native Back và platform close request. [Kết quả CM-03-R1](../../../Plan/customer-motion/CM-03-R1/test-results.md) · [Giới hạn và checklist](Customer-Motion-Context.md#checklist-tương-thích-close-guard-cho-cm-06) · [Bản Progress khớp manifest CM-03](../../../Plan/customer-motion/CM-03-R1/cm-03-documents/Customer-Motion-Progress.md)
+
+## CM-04 · 06/12/2026
+
+**READY FOR REVIEW.** Candidate `nuJVDagIceiYppwaX2xL6` đạt 36/36 ca Profile/Chat và 20/20 ca đo bổ sung mỗi build, 4/4 ca Admin/Employee /account, 15/15 Quick Lookup và 2/2 exact + 6/6 close guard extended. 75/86 cặp ảnh trùng pixel, gồm mọi ảnh Staff và Auth trong ma trận. 11 cặp lệch nhẹ ở normal. 7.366 artifact lịch sử giữ checksum. CM-05 chưa bắt đầu. [Hồ sơ CM-04](../../../Plan/customer-motion/CM-04/README.md) · [Bản Progress khớp manifest CM-03-R1](../../../Plan/customer-motion/CM-04/cm-03-r1-documents/Customer-Motion-Progress.md)

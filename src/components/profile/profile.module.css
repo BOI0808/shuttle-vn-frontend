@@ -262,6 +262,57 @@
   font-variant-numeric: tabular-nums;
 }
 
+.page .tabs button {
+  transition: background-color var(--customer-motion-feedback) var(--customer-motion-standard),
+    color var(--customer-motion-feedback) var(--customer-motion-standard),
+    box-shadow var(--customer-motion-feedback) var(--customer-motion-standard);
+}
+
+.page .tabs button:active {
+  background-color: var(--color-brand-subtle);
+}
+
+.page :is(.editButton, .fields button[aria-controls], .fields input) {
+  transition: background-color var(--customer-motion-feedback) var(--customer-motion-standard),
+    border-color var(--customer-motion-feedback) var(--customer-motion-standard),
+    color var(--customer-motion-feedback) var(--customer-motion-standard);
+}
+
+.page :is(.editButton, .fields button[aria-controls]):not(:disabled):active {
+  background-color: var(--color-brand-subtle);
+}
+
+.page :is(.summary, .actions) button[data-ui-button] {
+  transition: background-color var(--customer-motion-feedback) var(--customer-motion-standard),
+    border-color var(--customer-motion-feedback) var(--customer-motion-standard),
+    color var(--customer-motion-feedback) var(--customer-motion-standard),
+    filter var(--customer-motion-feedback) var(--customer-motion-standard);
+}
+
+.page :is(.summary, .actions, .fields) :is(button, input):disabled {
+  transition: none;
+}
+
+.page .strengthTrack span {
+  transition: background-color var(--customer-motion-feedback) var(--customer-motion-standard);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page .settings > .panel[role="tabpanel"]:not([hidden]),
+  .page .avatar img[data-loaded] {
+    animation: profileReveal var(--customer-motion-action) var(--customer-motion-arrive);
+  }
+
+  .page :is(.success, .error, .statsList, .stats [role="status"]) {
+    animation: profileReveal var(--customer-motion-feedback) var(--customer-motion-arrive);
+  }
+}
+
+@keyframes profileReveal {
+  from { opacity: 0.92; }
+  to { opacity: 1; }
+}
+
 @media (min-width: 36rem) {
   .fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));

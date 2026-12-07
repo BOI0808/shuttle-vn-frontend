@@ -30,8 +30,20 @@ Admin/Employee HEAD và Figma static tiếp tục làm mốc. Khi kiểm parity,
 
 ## CM-03 · 06/12/2026
 
-**BLOCKED.** Motion cho `/my-bookings`, `/lookup` và các dialog Customer nằm trong candidate production `yf85-x0sUM68uD_PIGFep`. Playwright xác nhận parity nghiệp vụ và reduced motion trên fixture. Một probe tái hiện lỗi native Escape trong luồng đổi lịch chưa xác định kết quả trên cả baseline CM-02 lẫn CM-03. Gate giữ BLOCKED vì đường thử lại có thể biến mất. **CM-04 chưa bắt đầu.** [Hồ sơ CM-03](../../../Plan/customer-motion/CM-03/README.md) · [Bản Context khớp manifest CM-02](../../../Plan/customer-motion/CM-03/cm-02-documents/Customer-Motion-Context.md)
+**CONDITIONALLY APPROVED.** Motion cho `/my-bookings`, `/lookup` và các dialog Customer đã được Đinh Nhật Khôi nghiệm thu có điều kiện cùng CM-03-R1. Probe lịch sử trên build `yf85-x0sUM68uD_PIGFep` tái hiện lỗi native Escape khi đổi lịch chưa xác định kết quả. R1 là baseline trực tiếp của CM-04. [Hồ sơ CM-03](../../../Plan/customer-motion/CM-03/README.md) · [Bản Context khớp manifest CM-02](../../../Plan/customer-motion/CM-03/cm-02-documents/Customer-Motion-Context.md)
 
 ## CM-03-R1 · 06/12/2026
 
-**READY FOR REVIEW.** `ModalDialog` cho phép Customer opt-in chặn native close trong pending và uncertain. `closedby="none"` ngăn close request ở browser hỗ trợ. Fallback giới hạn Escape vào dialog protected và xử lý trường hợp focus về `body` khi dialog đó là modal duy nhất. R1 giữ đường retry với cùng payload và idempotency key. CM-03 chờ Đinh Nhật Khôi nghiệm thu. CM-04 chưa bắt đầu. [Hồ sơ CM-03-R1](../../../Plan/customer-motion/CM-03-R1/README.md) · [Bản Context khớp manifest CM-03](../../../Plan/customer-motion/CM-03-R1/cm-03-documents/Customer-Motion-Context.md)
+**CONDITIONALLY APPROVED.** Đinh Nhật Khôi nghiệm thu phương án Customer opt-in `preventClose`, native `closedby="none"` và fallback bàn phím trong phạm vi đã kiểm. Fallback xử lý Escape theo dialog protected và focus. R1 giữ đường retry, cùng payload và idempotency key. Hai assertion lịch sử đếm `cancel` được thay bằng native outcome, DOM identity, số request và retry safety. [Hồ sơ CM-03-R1](../../../Plan/customer-motion/CM-03-R1/README.md) · [Bản Context khớp manifest CM-03](../../../Plan/customer-motion/CM-03-R1/cm-03-documents/Customer-Motion-Context.md)
+
+CM03-L01 ghi nhận mô phỏng thiếu `closedBy` trên Edge. Firefox/WebKit và thiết bị mobile thật còn chờ kiểm trong CM03-L02. Platform close request và native Back trên browser cũ thuộc CM03-L03. Staff reschedule thiếu callsite production theo CM03-L04. `CM-02.zip` đã vắng khi bắt đầu R1 theo CM03-L05. [Browser](../../../Plan/customer-motion/CM-03-R1/browser-compatibility.md)
+
+## CM-04 · 06/12/2026
+
+**READY FOR REVIEW.** Profile Customer dùng motion token CM-01. Portal trợ lý dùng token cục bộ cho fade khi mở và feedback của control. Edge xác nhận reduced motion, SSE, focus, scroll, profile form và parity /account. CM-05 chưa bắt đầu. [Hồ sơ CM-04](../../../Plan/customer-motion/CM-04/README.md) · [Bản Context khớp manifest CM-03-R1](../../../Plan/customer-motion/CM-04/cm-03-r1-documents/Customer-Motion-Context.md)
+
+## Checklist tương thích close guard cho CM-06
+
+- Chạy exact Escape/retry và lifecycle trên Firefox/WebKit và thiết bị mobile thật.
+- Trên browser thật thiếu `closedBy`, kiểm fallback Escape cùng focus, native Back và platform close request.
+- Bao phủ cửa sổ pending, uncertain, retry và close idle khi kiểm mỗi đường đóng được browser hỗ trợ.

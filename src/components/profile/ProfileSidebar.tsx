@@ -38,7 +38,12 @@ export function ProfileSidebar() {
           {avatarPreview ? (
             // The selected file is a local object URL.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={avatarPreview} alt="Ảnh đại diện xem trước" />
+            <img
+              key={avatarPreview}
+              src={avatarPreview}
+              alt="Ảnh đại diện xem trước"
+              onLoad={(event) => { event.currentTarget.dataset.loaded = ""; }}
+            />
           ) : (
             <span aria-hidden="true">{initials}</span>
           )}
