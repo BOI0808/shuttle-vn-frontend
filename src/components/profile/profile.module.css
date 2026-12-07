@@ -99,40 +99,6 @@
   line-height: 18px;
 }
 
-.tabs {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 4px;
-  margin-bottom: 12px;
-  border: 1px solid var(--color-border-line);
-  border-radius: var(--radius-lg);
-  padding: 4px;
-  background: var(--color-surface-soft);
-}
-
-.tabs button {
-  min-height: 44px;
-  border-radius: var(--radius-md);
-  padding: 6px 10px;
-  color: var(--color-text-secondary);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.tabs button:hover {
-  color: var(--color-text-ink);
-}
-
-.tabs button:not([aria-selected="true"]):hover {
-  background-color: var(--color-surface-card);
-}
-
-.tabs button[aria-selected="true"] {
-  background: var(--color-surface-card);
-  color: var(--color-brand-strong);
-  box-shadow: inset 0 -2px var(--color-brand-strong);
-}
-
 .page :is(a, button, input):focus-visible {
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
@@ -265,17 +231,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.page .tabs button {
-  transition-property: background-color, color, box-shadow, transform;
-  transition-duration: var(--motion-feedback);
-  transition-timing-function: var(--motion-standard);
-}
-
-.page .tabs button:enabled:active {
-  background-color: var(--color-brand-subtle);
-  transform: scale(0.98);
-}
-
 .page :is(.editButton, .fields button[aria-controls], .fields input) {
   transition-property: background-color, border-color, color, box-shadow, transform;
   transition-duration: var(--motion-feedback);
@@ -332,10 +287,5 @@
 
   .panel {
     padding: 20px;
-  }
-
-  .tabs {
-    display: inline-grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

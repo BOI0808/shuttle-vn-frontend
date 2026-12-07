@@ -1,20 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { BackLink } from "@/components/ui/BackLink";
 import { AvatarActions } from "@/components/profile/AvatarActions";
-import { ProfileInfoForm } from "@/components/profile/ProfileInfoForm";
-import { ChangePasswordForm } from "@/components/profile/ChangePasswordForm";
+import { ProfileTabs } from "@/components/profile/ProfileTabs";
 import { USER_ROLE_LABEL } from "@/config/app";
 import { useAuthStore } from "@/stores/auth.store";
-import { cn } from "@/utils";
-
-type AccountTab = "info" | "password";
 
 export default function AccountClient() {
   const user = useAuthStore((state) => state.user);
-  const [activeTab, setActiveTab] = useState<AccountTab>("info");
 
   const fullName = user?.fullName?.trim() || "Tài khoản quản trị";
   const roleLabel = user ? USER_ROLE_LABEL[user.role] : "Quản trị viên";
@@ -79,51 +73,7 @@ export default function AccountClient() {
 
         {/* Tabs & Forms */}
         <div>
-          <div
-            role="tablist"
-            aria-label="Mục hồ sơ cá nhân"
-            className="mb-5 inline-flex gap-1 rounded-[10px] border border-line bg-surface-soft p-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "info"}
-              data-admin-motion="tab"
-              onClick={() => setActiveTab("info")}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-[7px] px-4 py-2 font-sans text-[13px] font-semibold transition-all duration-150",
-                activeTab === "info"
-                  ? "bg-white text-ink shadow-xs"
-                  : "text-ink-secondary hover:text-ink"
-              )}
-            >
-              <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
-                person
-              </span>
-              Thông tin cá nhân
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "password"}
-              data-admin-motion="tab"
-              onClick={() => setActiveTab("password")}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-[7px] px-4 py-2 font-sans text-[13px] font-semibold transition-all duration-150",
-                activeTab === "password"
-                  ? "bg-white text-ink shadow-xs"
-                  : "text-ink-secondary hover:text-ink"
-              )}
-            >
-              <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
-                lock
-              </span>
-              Bảo mật
-            </button>
-          </div>
-
-          {activeTab === "info" && <ProfileInfoForm />}
-          {activeTab === "password" && <ChangePasswordForm />}
+          <ProfileTabs ariaLabel="Mục hồ sơ cá nhân" tabListClassName="mb-5" />
         </div>
       </div>
     </div>
