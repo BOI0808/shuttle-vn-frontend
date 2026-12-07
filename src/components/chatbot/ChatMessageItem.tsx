@@ -16,7 +16,7 @@ function ChatRetryButton({ initialSeconds, onRetry }: { initialSeconds: number; 
   }, [cooldown]);
 
   return (
-    <Button type="button" variant="outline" disabled={cooldown > 0} onClick={onRetry}>
+    <Button type="button" variant="outline" className="active:scale-[0.97]" disabled={cooldown > 0} onClick={onRetry}>
       {cooldown > 0 ? `Thử lại sau ${cooldown} giây` : "Thử lại"}
     </Button>
   );
@@ -44,10 +44,11 @@ export function ChatMessageItem({
   }
 
   const isUser = message.role === "user";
-  const isWaiting = message.status === "streaming" && !message.content;
+  const isStreaming = message.status === "streaming";
+  const isWaiting = isStreaming && !message.content;
 
   return (
-    <div className={styles.message} data-role={message.role}>
+    <div className={styles.message} data-role={message.role} data-streaming={isStreaming ? "" : undefined}>
       <span className="sr-only">{isUser ? "Bạn: " : "Trợ lý: "}</span>
       {isWaiting ? <span className={styles.waiting}>{toolLabel ?? "Đang kết nối trợ lý…"}</span> : message.content}
     </div>

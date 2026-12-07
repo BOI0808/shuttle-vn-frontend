@@ -111,14 +111,14 @@ export function BookingHistoryList() {
       {isRefreshing && <p role="status" className="sr-only">Đang cập nhật lịch sử đặt sân…</p>}
       <div className={cn("mt-4 space-y-3", isRefreshing && styles.refreshing)}>
         {isPending && (
-          <div role="status" className={cn(styles.surface, styles.listNotice, "space-y-3 p-5 text-sm text-ink-secondary")}>
+          <div role="status" className={cn(styles.surface, "space-y-3 p-5 text-sm text-ink-secondary")}>
             <p>Đang tải lịch sử đặt sân…</p>
-            <div aria-hidden="true" className="h-3 w-1/3 rounded bg-surface-soft" />
-            <div aria-hidden="true" className="h-3 w-2/3 rounded bg-surface-soft" />
+            <div aria-hidden="true" className="h-3 w-1/3 animate-pulse rounded bg-surface-soft" />
+            <div aria-hidden="true" className="h-3 w-2/3 animate-pulse rounded bg-surface-soft" />
           </div>
         )}
         {isError && (
-          <div className={cn(styles.surface, styles.errorSurface, "space-y-2 p-5")}>
+          <div className={cn(styles.surface, "space-y-2 p-5")} data-ui-motion="notice">
             <div role="alert">
               <h2 className="text-base font-semibold">Không tải được lịch sử đặt sân</h2>
               <p className="text-sm text-ink-secondary">{getErrorMessage(error)}</p>
@@ -129,7 +129,7 @@ export function BookingHistoryList() {
           </div>
         )}
         {!isPending && !isError && filtered.length === 0 && (
-          <div role="status" className={cn(styles.surface, styles.listNotice, "p-5")}>
+          <div role="status" className={cn(styles.surface, "p-5")} data-ui-motion="notice">
             <h2 className="text-base font-semibold">
               {bookings.length === 0 ? "Bạn chưa có lượt đặt sân nào" : "Không có đơn phù hợp"}
             </h2>
@@ -172,7 +172,7 @@ export function BookingHistoryList() {
               <p className="mt-1 text-ink-secondary">{formatBookingDate(selection.booking.date)} · <BookingTime booking={selection.booking} /></p>
             </div>
             <p className="text-ink-secondary">Sau khi hủy, khung giờ này sẽ không còn được giữ cho bạn.</p>
-            {cancelError && <p role="alert" className="text-status-danger">{cancelError}</p>}
+            {cancelError && <p role="alert" className="text-status-danger" data-ui-motion="notice">{cancelError}</p>}
             {cancel.isPending && <p role="status" className="text-ink-secondary">Đang gửi yêu cầu hủy…</p>}
             <div className="flex flex-wrap justify-end gap-2">
               <Button type="button" variant="outline" data-keep-booking="" onClick={close} disabled={cancel.isPending}>Giữ đơn</Button>

@@ -79,7 +79,7 @@ export function UserMenu({
         <ChevronDown className={styles.accountChevron} size={16} aria-hidden />
       </button>
 
-      <div id={panelId} hidden={!open} className={styles.accountPanel}>
+      <div id={panelId} className={styles.accountPanel} data-open={open ? "" : undefined}>
         <Link
           href="/profile"
           aria-current={pathname === "/profile" ? "page" : undefined}

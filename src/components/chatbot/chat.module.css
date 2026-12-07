@@ -1,3 +1,14 @@
+.launcher,
+.panel {
+  --chat-motion-feedback: var(--motion-feedback);
+  --chat-motion-action: var(--motion-action);
+  --chat-motion-rail: var(--motion-rail);
+  --chat-motion-standard: var(--motion-standard);
+  --chat-motion-arrive: var(--motion-arrive);
+  --chat-motion-leave: var(--motion-leave);
+  --chat-motion-spring-account: var(--motion-spring-account);
+}
+
 .launcher {
   display: inline-flex;
   min-width: 44px;
@@ -13,11 +24,28 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color var(--chat-motion-feedback) var(--chat-motion-standard),
+    scale var(--chat-motion-feedback) var(--chat-motion-standard);
 }
 
 .launcher:hover,
 .launcher[aria-expanded="true"] {
   background: rgb(255 255 255 / 0.12);
+}
+
+.launcher:active {
+  background-color: rgb(255 255 255 / 0.2);
+  scale: 0.96;
+}
+
+.launcherIcon {
+  transition: transform var(--chat-motion-rail) var(--chat-motion-arrive);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .launcher:hover .launcherIcon {
+    transform: rotate(-10deg) scale(1.1);
+  }
 }
 
 .launcher:focus-visible {
@@ -30,11 +58,6 @@
 }
 
 .panel {
-  /* The portal attaches to body, outside the Customer motion token scope. */
-  --chat-motion-feedback: 150ms;
-  --chat-motion-action: 200ms;
-  --chat-motion-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --chat-motion-arrive: cubic-bezier(0.22, 1, 0.36, 1);
   --chat-bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--chat-keyboard-inset, 0px));
   --chat-top: max(4rem, calc(4.5rem - var(--chat-keyboard-inset, 0px)), env(safe-area-inset-top));
 
@@ -54,10 +77,36 @@
   font-family: var(--font-inter), sans-serif;
   font-size: 14px;
   line-height: 20px;
+  transform-origin: bottom right;
 }
 
-.panel[hidden] {
-  display: none;
+.panel[data-open] {
+  transition: opacity var(--chat-motion-action) var(--chat-motion-arrive),
+    transform var(--chat-motion-rail) var(--chat-motion-spring-account);
+}
+
+.panel:not([data-open]) {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+  interactivity: inert;
+  pointer-events: none;
+}
+
+@starting-style {
+  .panel[data-open] {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+  }
+}
+
+/* Keep the panel visible during exit only when the browser can make it inert. */
+@supports (interactivity: inert) and (transition-behavior: allow-discrete) {
+  .panel:not([data-open]) {
+    transition: opacity var(--chat-motion-feedback) var(--chat-motion-leave),
+      transform var(--chat-motion-feedback) var(--chat-motion-leave),
+      visibility var(--chat-motion-feedback) allow-discrete;
+  }
 }
 
 .panel :is(a, button, input, [tabindex="0"]):focus-visible {
@@ -161,6 +210,7 @@
 }
 
 .message {
+  position: relative;
   background: var(--color-surface-card);
   white-space: pre-wrap;
 }
@@ -169,6 +219,23 @@
   align-self: flex-end;
   border-color: transparent;
   background: var(--color-brand-subtle);
+}
+
+.message[data-streaming]::after {
+  position: absolute;
+  inset-block-start: 15px;
+  inset-inline-end: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-brand-strong);
+  animation: streamPulse 1200ms var(--chat-motion-standard) infinite;
+  content: "";
+  pointer-events: none;
+}
+
+.panel:not([data-open]) .message[data-streaming]::after {
+  animation-play-state: paused;
 }
 
 .waiting {
@@ -188,6 +255,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.message,
+.error,
+.prompts > button {
+  animation: itemEnter var(--chat-motion-action) var(--chat-motion-arrive);
 }
 
 .composer {
@@ -210,28 +283,17 @@
 .panel button[data-ui-button] {
   min-height: 44px;
   height: auto;
-  transform: none;
-  translate: none;
-  scale: none;
-  box-shadow: none;
-}
-
-.launcher {
-  transition: background-color var(--customer-motion-feedback) var(--customer-motion-standard);
-}
-
-.launcher:active {
-  background-color: rgb(255 255 255 / 0.2);
 }
 
 .panel :is(.panelActions button, button[data-ui-button], .composerInput) {
-  transition: background-color var(--chat-motion-feedback) var(--chat-motion-standard),
-    border-color var(--chat-motion-feedback) var(--chat-motion-standard),
-    color var(--chat-motion-feedback) var(--chat-motion-standard);
+  transition-property: background-color, border-color, color, box-shadow, translate, scale;
+  transition-duration: var(--chat-motion-feedback);
+  transition-timing-function: var(--chat-motion-standard);
 }
 
-.panelActions button:active {
+.panelActions button:not(:disabled):active {
   background-color: var(--color-brand-subtle);
+  scale: 0.96;
 }
 
 .disclaimer a {
@@ -242,22 +304,19 @@
   color: var(--color-brand-active);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .panel:not([hidden]) {
-    animation: panelReveal var(--chat-motion-action) var(--chat-motion-arrive);
+@keyframes itemEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .panel {
-    --chat-motion-feedback: 0ms;
-    --chat-motion-action: 0ms;
-  }
-}
-
-@keyframes panelReveal {
-  from { opacity: 0.92; }
-  to { opacity: 1; }
+@keyframes streamPulse {
+  50% { opacity: 0.35; }
 }
 
 @media (min-width: 48rem) {

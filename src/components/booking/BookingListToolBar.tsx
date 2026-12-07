@@ -24,6 +24,7 @@ export function BookingListToolbar({ activeTab, onTabChange, search, onSearchCha
             key={status}
             type="button"
             className={styles.filter}
+            data-ui-motion="tab"
             aria-pressed={activeTab === status}
             onClick={() => onTabChange(status)}
           >

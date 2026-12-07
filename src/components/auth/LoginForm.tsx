@@ -49,9 +49,13 @@ export function LoginForm() {
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)} className={styles.form}>
-      {submitError && <p className={styles.notice} data-tone="danger" role="alert">{submitError}</p>}
+      {submitError && (
+        <p className={styles.notice} data-tone="danger" data-ui-motion="notice" role="alert">
+          {submitError}
+        </p>
+      )}
       {pendingEmail && (
-        <div className={styles.notice} data-tone="warning">
+        <div className={styles.notice} data-tone="warning" data-ui-motion="notice">
           <div role="alert">
             <strong>Tài khoản chưa được kích hoạt</strong>
             <p>Hãy đặt mật khẩu bằng liên kết trong email của bạn. Liên kết có hiệu lực 24 giờ.</p>

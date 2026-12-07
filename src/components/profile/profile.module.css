@@ -83,6 +83,16 @@
   object-fit: cover;
 }
 
+.avatar > :is(img, span) {
+  transition: transform var(--motion-rail) var(--motion-arrive);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .summary:has(> button:hover) .avatar > :is(img, span) {
+    transform: scale(1.1);
+  }
+}
+
 .accountName {
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -117,6 +127,10 @@
 
 .tabs button:hover {
   color: var(--color-text-ink);
+}
+
+.tabs button:not([aria-selected="true"]):hover {
+  background-color: var(--color-surface-card);
 }
 
 .tabs button[aria-selected="true"] {
@@ -181,11 +195,6 @@
 .page button[data-ui-button] {
   min-height: 44px;
   height: auto;
-  transform: none;
-  translate: none;
-  scale: none;
-  box-shadow: none;
-  transition-property: background-color, border-color, color;
 }
 
 .note,
@@ -263,30 +272,25 @@
 }
 
 .page .tabs button {
-  transition: background-color var(--customer-motion-feedback) var(--customer-motion-standard),
-    color var(--customer-motion-feedback) var(--customer-motion-standard),
-    box-shadow var(--customer-motion-feedback) var(--customer-motion-standard);
+  transition-property: background-color, color, box-shadow, transform;
+  transition-duration: var(--motion-feedback);
+  transition-timing-function: var(--motion-standard);
 }
 
-.page .tabs button:active {
+.page .tabs button:enabled:active {
   background-color: var(--color-brand-subtle);
+  transform: scale(0.98);
 }
 
 .page :is(.editButton, .fields button[aria-controls], .fields input) {
-  transition: background-color var(--customer-motion-feedback) var(--customer-motion-standard),
-    border-color var(--customer-motion-feedback) var(--customer-motion-standard),
-    color var(--customer-motion-feedback) var(--customer-motion-standard);
+  transition-property: background-color, border-color, color, box-shadow, transform;
+  transition-duration: var(--motion-feedback);
+  transition-timing-function: var(--motion-standard);
 }
 
 .page :is(.editButton, .fields button[aria-controls]):not(:disabled):active {
   background-color: var(--color-brand-subtle);
-}
-
-.page :is(.summary, .actions) button[data-ui-button] {
-  transition: background-color var(--customer-motion-feedback) var(--customer-motion-standard),
-    border-color var(--customer-motion-feedback) var(--customer-motion-standard),
-    color var(--customer-motion-feedback) var(--customer-motion-standard),
-    filter var(--customer-motion-feedback) var(--customer-motion-standard);
+  transform: scale(0.98);
 }
 
 .page :is(.summary, .actions, .fields) :is(button, input):disabled {
@@ -294,18 +298,16 @@
 }
 
 .page .strengthTrack span {
-  transition: background-color var(--customer-motion-feedback) var(--customer-motion-standard);
+  transition: background-color var(--motion-feedback) var(--motion-standard);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .page .settings > .panel[role="tabpanel"]:not([hidden]),
-  .page .avatar img[data-loaded] {
-    animation: profileReveal var(--customer-motion-action) var(--customer-motion-arrive);
-  }
+.page .settings > .panel[role="tabpanel"]:not([hidden]),
+.page .avatar img[data-loaded] {
+  animation: profileReveal var(--motion-action) var(--motion-arrive);
+}
 
-  .page :is(.success, .error, .statsList, .stats [role="status"]) {
-    animation: profileReveal var(--customer-motion-feedback) var(--customer-motion-arrive);
-  }
+.page :is(.statsList, .stats [role="status"]:not([data-ui-motion])) {
+  animation: profileReveal var(--motion-feedback) var(--motion-arrive);
 }
 
 @keyframes profileReveal {

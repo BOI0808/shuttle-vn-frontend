@@ -61,6 +61,7 @@ function ProfileSettings() {
                 id={`profile-tab-${id}`}
                 type="button"
                 role="tab"
+                data-ui-motion="tab"
                 aria-selected={activeTab === id}
                 aria-controls={`profile-panel-${id}`}
                 tabIndex={activeTab === id ? 0 : -1}

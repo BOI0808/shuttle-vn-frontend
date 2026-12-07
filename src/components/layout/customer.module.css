@@ -4,10 +4,10 @@
   --customer-control-height: 2.75rem;
   --customer-control-radius: var(--radius-md);
   --customer-panel-radius: var(--radius-lg);
-  --customer-motion-feedback: 150ms;
-  --customer-motion-action: 200ms;
-  --customer-motion-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --customer-motion-arrive: cubic-bezier(0.22, 1, 0.36, 1);
+  --customer-motion-feedback: var(--motion-feedback);
+  --customer-motion-action: var(--motion-action);
+  --customer-motion-standard: var(--motion-standard);
+  --customer-motion-arrive: var(--motion-arrive);
 
   display: flex;
   min-height: 100vh;
@@ -224,6 +224,14 @@
   padding: 0.375rem;
   background: var(--color-surface-card);
   color: var(--color-text-ink);
+  transform-origin: top right;
+}
+
+.accountPanel:not([data-open]),
+.mobileNav:not([data-open]) {
+  display: none;
+  interactivity: inert;
+  pointer-events: none;
 }
 
 .accountPanel a + a {
@@ -337,10 +345,10 @@
   }
 }
 
-.shell :is(.brand, .headerLink, .login, .surfaceLink, .footer a) {
-  transition: background-color var(--customer-motion-feedback) var(--customer-motion-standard),
-    color var(--customer-motion-feedback) var(--customer-motion-standard),
-    text-decoration-color var(--customer-motion-feedback) var(--customer-motion-standard);
+.shell :is(.control, .footer a) {
+  transition-property: background-color, color, text-decoration-color, transform;
+  transition-duration: var(--customer-motion-feedback);
+  transition-timing-function: var(--customer-motion-standard);
 }
 
 .brand,
@@ -406,7 +414,7 @@
   color: var(--color-text-ink);
 }
 
-.shell .logout:disabled {
+.shell .control:is(:disabled, [aria-disabled="true"]) {
   transition: none;
 }
 
@@ -418,18 +426,47 @@
   rotate: 180deg;
 }
 
-.main :global([data-ui-button]) {
-  /* Keep the original hit area at the center and at the edges. */
-  translate: none;
-  scale: none;
-  transition: background-color var(--customer-motion-feedback) var(--customer-motion-standard),
-    border-color var(--customer-motion-feedback) var(--customer-motion-standard),
-    color var(--customer-motion-feedback) var(--customer-motion-standard),
-    filter var(--customer-motion-feedback) var(--customer-motion-standard);
+.control:not(:disabled, [aria-disabled="true"]):active {
+  transform: scale(0.98);
 }
 
-.main :global([data-ui-button]):not(:disabled, [aria-disabled="true"]):active {
-  filter: brightness(0.9);
+.accountPanel[data-open] {
+  transition: opacity 350ms var(--motion-spring-account),
+    transform 350ms var(--motion-spring-account);
+}
+
+.mobileNav[data-open] {
+  transition: opacity 460ms var(--motion-spring-drawer),
+    transform 460ms var(--motion-spring-drawer);
+}
+
+@starting-style {
+  .accountPanel[data-open] {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.92);
+  }
+
+  .mobileNav[data-open] {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* Only keep a closing panel visible when its contents can become inert immediately. */
+@supports (interactivity: inert) {
+  .accountPanel:not([data-open]) {
+    opacity: 0;
+    transform: translateY(-2px) scale(0.98);
+    transition: opacity 120ms var(--motion-leave),
+      transform 120ms var(--motion-leave), display 120ms allow-discrete;
+  }
+
+  .mobileNav:not([data-open]) {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 230ms var(--motion-leave),
+      transform 230ms var(--motion-leave), display 230ms allow-discrete;
+  }
 }
 
 .main :global([data-ui-input]),
@@ -449,12 +486,10 @@
 }
 
 .main :is(:global([data-ui-button]), :global([data-ui-input]), button[aria-haspopup="listbox"]):disabled,
-.main :global([data-ui-button])[aria-disabled="true"] {
+.main :global([data-ui-button]):is([aria-disabled="true"], :focus-visible) {
   transition: none;
 }
 
-.accountPanel:not([hidden], :focus-within),
-.mobileNav:not([hidden], :focus-within),
 .main :global([data-ui-motion="popover"]):not(:focus-within) {
   animation: disclosureIn var(--customer-motion-action) var(--customer-motion-arrive);
 }
@@ -467,18 +502,4 @@
 @keyframes disclosureIn {
   from { opacity: 0.75; }
   to { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shell {
-    --customer-motion-feedback: 0ms;
-    --customer-motion-action: 0ms;
-  }
-
-  .accountPanel:not([hidden]),
-  .mobileNav:not([hidden]),
-  .main :global([data-ui-motion="popover"]):not(:focus-within),
-  .main :global([data-ui-button]):disabled > :global(.animate-spin) {
-    animation: none;
-  }
 }

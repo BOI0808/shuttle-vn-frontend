@@ -103,11 +103,6 @@
 .form button[data-ui-button] {
   height: auto;
   min-height: 44px;
-  transform: none;
-  box-shadow: none;
-  translate: none;
-  scale: none;
-  transition-property: background-color, border-color, color;
 }
 
 .submit {
@@ -146,6 +141,9 @@
   color: var(--color-text-primary);
   font-size: 16px;
   line-height: 24px;
+  transition-property: border-color, box-shadow, background-color;
+  transition-duration: var(--motion-feedback);
+  transition-timing-function: var(--motion-standard);
 }
 
 .fieldControl input::placeholder {
@@ -227,9 +225,31 @@
   font-weight: 600;
 }
 
+.brand,
+.navigationLink,
+.passwordToggle {
+  transition-property: background-color, transform;
+  transition-duration: var(--motion-feedback);
+  transition-timing-function: var(--motion-standard);
+}
+
 .navigationLink:hover,
 .passwordToggle:hover {
   background: var(--color-brand-subtle);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .brand:hover {
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand:active,
+  .navigationLink:active,
+  .passwordToggle:enabled:active {
+    transform: scale(0.98);
+  }
 }
 
 .backLink {
@@ -372,15 +392,5 @@
   .card {
     grid-area: 1 / 2;
     padding-block: clamp(16px, 3dvh, 32px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shell button[data-ui-button] {
-    transition: none;
-  }
-
-  .shell button[data-ui-button] span {
-    animation: none;
   }
 }

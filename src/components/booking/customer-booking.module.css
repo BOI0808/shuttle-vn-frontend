@@ -114,6 +114,23 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   padding: 14px 16px;
+  transition-property: background-color, border-color;
+  transition-duration: var(--motion-feedback);
+  transition-timing-function: var(--motion-standard);
+}
+
+@media (hover: hover) {
+  .record:hover {
+    background-color: var(--color-surface-bg);
+  }
+}
+
+.record:focus-within {
+  border-color: var(--color-border-input);
+}
+
+.record:has(button:enabled:active) {
+  border-color: var(--color-border-focus);
 }
 
 .fields {
@@ -184,18 +201,21 @@
   padding: 16px;
 }
 
-.filter,
 .bookLink,
 .textLink,
-.panelBody :is(input[type="time"], textarea):not(:disabled),
-.datePicker > button:not(:disabled),
-.datePicker [data-placement] button:not(:disabled),
 .courtSelect [role="option"] {
   transition:
-    background-color var(--customer-motion-feedback) var(--customer-motion-standard),
-    border-color var(--customer-motion-feedback) var(--customer-motion-standard),
-    color var(--customer-motion-feedback) var(--customer-motion-standard),
-    filter var(--customer-motion-feedback) var(--customer-motion-standard);
+    background-color var(--motion-feedback) var(--motion-standard),
+    border-color var(--motion-feedback) var(--motion-standard),
+    color var(--motion-feedback) var(--motion-standard),
+    filter var(--motion-feedback) var(--motion-standard);
+}
+
+:is(.lookup, .toolbar) :global([data-ui-input]):not(:disabled),
+.panelBody :is(input, select, textarea, button[aria-haspopup="listbox"]):not(:disabled) {
+  transition-property: background-color, border-color, box-shadow, color, accent-color;
+  transition-duration: var(--motion-feedback);
+  transition-timing-function: var(--motion-standard);
 }
 
 @media (hover: hover) {
@@ -204,7 +224,6 @@
   }
 }
 
-.filter:active,
 .bookLink:active,
 .textLink:active,
 .datePicker button:not(:disabled):active,
@@ -212,56 +231,24 @@
   filter: brightness(0.9);
 }
 
-.lookup :global([data-ui-input])[aria-invalid="true"],
-.lookup :global([data-ui-input]):read-only {
-  transition: none;
-}
-
 .datePicker > button > span:last-child {
-  transition: rotate var(--customer-motion-feedback) var(--customer-motion-standard);
+  transition: rotate var(--motion-feedback) var(--motion-standard);
 }
 
 .refreshing {
   outline: 1px solid var(--color-border-input);
   outline-offset: 2px;
   border-radius: 12px;
+  animation: refreshOutline var(--motion-feedback) var(--motion-arrive);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .overlay:modal .panel,
-  .overlay:modal::backdrop {
-    animation: dialogEnter var(--customer-motion-action) var(--customer-motion-arrive);
-  }
-
-  .lookupResult,
-  .listNotice,
-  .lookup > p[role="status"],
-  .panelBody p[role="status"],
-  .previewHeading,
-  .monthLabel {
-    animation: feedbackEnter var(--customer-motion-feedback) var(--customer-motion-arrive);
-  }
-
-  .datePicker [data-placement] {
-    animation: calendarEnter var(--customer-motion-action) var(--customer-motion-arrive);
-  }
-
-  .errorSurface {
-    animation: errorOutline var(--customer-motion-action) var(--customer-motion-arrive);
-  }
-
-  .refreshing {
-    animation: refreshOutline var(--customer-motion-feedback) var(--customer-motion-arrive);
-  }
+.panelBody p[role="status"],
+.monthLabel {
+  animation: feedbackEnter var(--motion-action) var(--motion-arrive);
 }
 
-@keyframes dialogEnter {
-  from { opacity: var(--booking-dialog-start-opacity, 0); }
-  to { opacity: 1; }
-}
-
-.panel {
-  --booking-dialog-start-opacity: 0.86;
+.datePicker [data-placement] {
+  animation: calendarEnter var(--motion-action) var(--motion-arrive);
 }
 
 @keyframes feedbackEnter {
@@ -272,11 +259,6 @@
 @keyframes calendarEnter {
   from { opacity: 0.82; }
   to { opacity: 1; }
-}
-
-@keyframes errorOutline {
-  from { box-shadow: inset 0 0 0 1px var(--color-status-danger); }
-  to { box-shadow: inset 0 0 0 1px transparent; }
 }
 
 @keyframes refreshOutline {

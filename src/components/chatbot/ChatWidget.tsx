@@ -6,9 +6,16 @@ import { MessageCircle } from "lucide-react";
 import { ChatPanel } from "@/components/chatbot/ChatPanel";
 import { useChat } from "@/hooks/useChat";
 import { useAuthStore } from "@/stores/auth.store";
+import type { ChatMessage } from "@/types";
 import styles from "./chat.module.css";
 
 const PANEL_ID = "shuttlevn-assistant";
+
+interface ChatThread {
+  messages: ChatMessage[];
+  isStreaming: boolean;
+  toolLabel: string | null;
+}
 
 export function ChatWidget({ onOpen }: { onOpen: () => void }) {
   const user = useAuthStore((state) => state.user);
@@ -23,8 +30,26 @@ export function ChatWidget({ onOpen }: { onOpen: () => void }) {
 function ChatSession({ onOpen }: { onOpen: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
+  const [panelVersion, setPanelVersion] = useState(0);
+  const [closingThread, setClosingThread] = useState<ChatThread | null>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const { messages, isStreaming, toolLabel, send, retry, reset } = useChat();
+  const thread = closingThread ?? { messages, isStreaming, toolLabel };
+
+  useEffect(() => {
+    if (!closingThread) return;
+
+    const panel = document.getElementById(PANEL_ID);
+    const animations = panel?.getAnimations?.() ?? [];
+    let cancelled = false;
+
+    void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+      if (!cancelled) {
+        setClosingThread((current) => current === closingThread ? null : current);
+      }
+    });
+    return () => { cancelled = true; };
+  }, [closingThread]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -61,6 +86,8 @@ function ChatSession({ onOpen }: { onOpen: () => void }) {
   }
 
   function close() {
+    // Reset the live session immediately while the outgoing panel finishes fading.
+    setClosingThread({ messages, isStreaming, toolLabel });
     reset();
     setHasOpened(false);
     minimize();
@@ -73,6 +100,8 @@ function ChatSession({ onOpen }: { onOpen: () => void }) {
     }
 
     onOpen();
+    if (!hasOpened) setPanelVersion((version) => version + 1);
+    setClosingThread(null);
     setHasOpened(true);
     setIsOpen(true);
   }
@@ -89,16 +118,17 @@ function ChatSession({ onOpen }: { onOpen: () => void }) {
         aria-haspopup="dialog"
         className={styles.launcher}
       >
-        <MessageCircle size={20} aria-hidden="true" />
+        <MessageCircle size={20} aria-hidden="true" className={styles.launcherIcon} />
         <span>Trợ lý AI</span>
       </button>
-      {hasOpened && createPortal(
+      {(hasOpened || closingThread) && createPortal(
         <ChatPanel
+          key={panelVersion}
           id={PANEL_ID}
           open={isOpen}
-          messages={messages}
-          isStreaming={isStreaming}
-          toolLabel={toolLabel}
+          messages={thread.messages}
+          isStreaming={thread.isStreaming}
+          toolLabel={thread.toolLabel}
           onSend={send}
           onRetry={retry}
           onMinimize={minimize}

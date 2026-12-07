@@ -19,7 +19,7 @@ interface CustomerBookingDocumentProps {
 function DocumentError({ message, retry, fetching }: { message: string; retry: () => void; fetching: boolean }) {
   return (
     <div className="space-y-3">
-      <p role="alert" className="text-sm text-status-danger">{message}</p>
+      <p role="alert" className="text-sm text-status-danger" data-ui-motion="notice">{message}</p>
       <Button type="button" variant="outline" disabled={fetching} onClick={retry}>
         {fetching ? "Đang tải…" : "Thử lại"}
       </Button>
@@ -35,7 +35,7 @@ function BookingDetails({ id }: { id: string }) {
   }
   const payment = booking.paymentStatus ?? booking.invoice?.status;
   return (
-    <dl className={styles.fields}>
+    <dl className={styles.fields} data-ui-motion="entrance">
       <BookingField label="Mã đặt sân" className="col-span-full">{booking.bookingCode}</BookingField>
       <BookingField label="Sân" className="col-span-full">{booking.courtName}</BookingField>
       <BookingField label="Ngày chơi">{formatBookingDate(booking.date)}</BookingField>
@@ -54,7 +54,7 @@ function BookingInvoice({ booking }: { booking: BookingDetail }) {
     return <DocumentError message={error ? getErrorMessage(error) : "Không tìm thấy hóa đơn của đơn đặt sân này."} fetching={isFetching} retry={() => { void refetch(); }} />;
   }
   return (
-    <dl className={cn(styles.fields, "gap-y-3")}>
+    <dl className={cn(styles.fields, "gap-y-3")} data-ui-motion="entrance">
       <BookingField label="Mã hóa đơn" className="col-span-full">{invoice.invoiceCode || "—"}</BookingField>
       <BookingField label="Mã đặt sân" className="col-span-full">{booking.bookingCode}</BookingField>
       <BookingField label="Trạng thái hóa đơn">{invoice.status ? <BookingPaymentBadge status={invoice.status} /> : "—"}</BookingField>

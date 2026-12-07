@@ -78,7 +78,13 @@ export function SetPasswordForm({ email, token }: SetPasswordFormProps) {
     <>
       {isLinkInvalid ? (
         <div className={styles.form}>
-          <div ref={invalidNotice} tabIndex={-1} className={styles.notice} data-tone="danger">
+          <div
+            ref={invalidNotice}
+            tabIndex={-1}
+            className={styles.notice}
+            data-tone="danger"
+            data-ui-motion="notice"
+          >
             <strong>Liên kết không hợp lệ hoặc đã hết hạn</strong>
             <p>
               {email
@@ -90,12 +96,16 @@ export function SetPasswordForm({ email, token }: SetPasswordFormProps) {
         </div>
       ) : (
         <form noValidate onSubmit={handleSubmit(onSubmit)} className={styles.form}>
-          <div className={styles.notice}>
+          <div className={styles.notice} data-ui-motion="notice">
             <strong>Email kích hoạt</strong>
             <p>{email}</p>
           </div>
           <input type="hidden" name="username" autoComplete="username" value={email} />
-          {submitError && <p className={styles.notice} data-tone="danger" role="alert">{submitError}</p>}
+          {submitError && (
+            <p className={styles.notice} data-tone="danger" data-ui-motion="notice" role="alert">
+              {submitError}
+            </p>
+          )}
           <AuthField
             id="password" label="Mật khẩu mới" type="password" autoComplete="new-password"
             placeholder="Nhập mật khẩu mới" hint="Từ 8 đến 128 ký tự."

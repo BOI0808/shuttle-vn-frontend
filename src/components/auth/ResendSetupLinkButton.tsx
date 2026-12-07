@@ -69,7 +69,7 @@ export function ResendSetupLinkButton({ email }: ResendSetupLinkButtonProps) {
       </span>
       {feedback && (
         <p className={styles.notice} data-tone={feedback.isError ? "danger" : "success"}
-          role={feedback.isError ? "alert" : "status"}>
+          data-ui-motion="notice" role={feedback.isError ? "alert" : "status"}>
           {feedback.message}
         </p>
       )}

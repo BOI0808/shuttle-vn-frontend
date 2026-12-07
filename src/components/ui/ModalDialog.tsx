@@ -7,6 +7,7 @@ interface ModalDialogProps {
   children: ReactNode;
   className: string;
   titleId: string;
+  motion?: "dialog" | "lookup-dialog";
   onClose: () => void;
   initialFocus?: string;
   restoreFocus?: () => void;
@@ -18,6 +19,7 @@ export function ModalDialog({
   children,
   className,
   titleId,
+  motion = "lookup-dialog",
   onClose,
   initialFocus,
   restoreFocus,
@@ -93,7 +95,7 @@ export function ModalDialog({
       ref={dialogRef}
       closedby={preventClose ? "none" : undefined}
       aria-labelledby={titleId}
-      data-ui-motion="lookup-dialog"
+      data-ui-motion={motion}
       className={`fixed inset-0 m-0 h-full max-h-none w-full max-w-none text-inherit open:flex backdrop:bg-transparent ${className}`}
       onKeyDown={wrapFocus}
       onCancel={(event) => {

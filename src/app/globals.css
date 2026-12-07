@@ -359,15 +359,15 @@ dialog:modal::backdrop {
 
 /* Admin shell motion */
 .admin-shell {
-  --admin-motion-feedback: 150ms;
-  --admin-motion-action: 200ms;
-  --admin-motion-rail: 300ms;
-  --admin-motion-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --admin-motion-arrive: cubic-bezier(0.22, 1, 0.36, 1);
-  --admin-motion-leave: cubic-bezier(0.55, 0, 1, 0.45);
-  --admin-motion-account-spring: linear(0, 0.165 6%, 0.465 12%, 0.733 18%, 0.911 24%, 1.004 30%, 1.043 39%, 1.031 48%, 1.008 60%, 1);
-  --admin-motion-search-spring: linear(0, 0.064 4%, 0.204 8%, 0.45 14%, 0.663 20%, 0.856 28%, 0.971 38%, 1.011 55%, 1);
-  --admin-motion-drawer-spring: linear(0, 0.104 6%, 0.318 12%, 0.586 19%, 0.746 25%, 0.894 33%, 0.95 39%, 0.986 45%, 1.011 63%, 1);
+  --admin-motion-feedback: var(--motion-feedback);
+  --admin-motion-action: var(--motion-action);
+  --admin-motion-rail: var(--motion-rail);
+  --admin-motion-standard: var(--motion-standard);
+  --admin-motion-arrive: var(--motion-arrive);
+  --admin-motion-leave: var(--motion-leave);
+  --admin-motion-account-spring: var(--motion-spring-account);
+  --admin-motion-search-spring: var(--motion-spring-search);
+  --admin-motion-drawer-spring: var(--motion-spring-drawer);
 }
 
 .admin-shell :where(button, a[href], [role="button"], summary, tr) {

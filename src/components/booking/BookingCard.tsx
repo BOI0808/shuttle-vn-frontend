@@ -30,7 +30,7 @@ export function BookingCard({ booking, onAction }: BookingCardProps) {
     (booking.status === "Pending" || booking.status === "Confirmed") && paymentStatus !== "Paid";
   const canChangeNow = canRescheduleBooking(booking, false, now);
   const canViewInvoice = booking.paymentStatus !== null && booking.paymentStatus !== undefined;
-  const actionClass = "max-sm:h-11 hover:translate-y-0 hover:shadow-none";
+  const actionClass = "max-sm:h-11";
 
   return (
     <article aria-labelledby={codeId} className={cn(styles.surface, styles.record)}>

@@ -29,7 +29,7 @@ export default function CourtsClient() {
           disabled={!date}
           monthLabelClassName={styles.monthLabel}
         />
-        <Button type="button" variant="ghost" onClick={() => setDate(getTodayVN())}>
+        <Button type="button" variant="ghost" data-ui-motion="tab" className="active:scale-100" onClick={() => setDate(getTodayVN())}>
           Hôm nay
         </Button>
       </div>

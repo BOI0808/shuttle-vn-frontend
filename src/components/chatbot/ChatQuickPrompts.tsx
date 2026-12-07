@@ -9,7 +9,14 @@ export function ChatQuickPrompts({ disabled, onSelect }: {
   return (
     <div role="group" aria-label="Câu hỏi gợi ý" className={styles.prompts}>
       {CHAT_CONFIG.quickPrompts.map(({ label, prompt }) => (
-        <Button key={label} type="button" variant="outline" disabled={disabled} onClick={() => onSelect(prompt)}>
+        <Button
+          key={label}
+          type="button"
+          variant="outline"
+          className="active:scale-[0.97]"
+          disabled={disabled}
+          onClick={() => onSelect(prompt)}
+        >
           {label}
         </Button>
       ))}

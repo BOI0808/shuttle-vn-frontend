@@ -60,7 +60,7 @@ export function ReservationForm({ guest = false }: { guest?: boolean }) {
     minuteOfDay(endTime) <= minuteOfDay(startTime)) {
     return (
       <div className={styles.page}>
-        <section className={styles.result}>
+        <section className={styles.result} data-ui-motion="notice">
           <CircleAlert className={styles.invalidIcon} size={24} aria-hidden="true" />
           <h1 className={styles.title}>Thông tin đặt sân không hợp lệ</h1>
           <p>Hãy quay lại lịch sân và chọn sân, ngày chơi và khung giờ.</p>
@@ -230,7 +230,7 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
   if (successCode) {
     return (
       <div className={styles.page}>
-        <section className={styles.result}>
+        <section className={styles.result} data-ui-motion="entrance">
           <CircleCheck className={styles.successIcon} size={24} aria-hidden="true" />
           <h1 ref={successHeading} tabIndex={-1} className={styles.title}>Đã gửi yêu cầu đặt sân</h1>
           <dl className={styles.bookingCode}>
@@ -250,7 +250,7 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
   const actions = (
     <div className={styles.actions}>
       {replacement && (
-        <div className={styles.notice} data-tone="warning" role="alert">
+        <div className={styles.notice} data-tone="warning" data-ui-motion="notice" role="alert">
           <strong>Báo giá vừa thay đổi</strong>
           <p>
             Giá trước đó {formatCurrency(replacement.previousCost)}. Giá mới{" "}
@@ -263,7 +263,7 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
         </div>
       )}
       {error && (
-        <p className={styles.notice} data-tone="danger" role="alert">{error}</p>
+        <p className={styles.notice} data-tone="danger" data-ui-motion="notice" role="alert">{error}</p>
       )}
       <Button
         type={replacement && !uncertain ? "button" : "submit"}
@@ -310,7 +310,7 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
       </div>
       {quoteUnavailable && (
         <div className={styles.quoteFailure}>
-          <p className={styles.notice} data-tone="danger" role="alert">
+          <p className={styles.notice} data-tone="danger" data-ui-motion="notice" role="alert">
             {quoteQuery.isError ? getErrorMessage(quoteQuery.error) : "Chưa nhận được báo giá hợp lệ."}
           </p>
           <Button type="button" variant="outline" onClick={() => void quoteQuery.refetch()} loading={quoteQuery.isFetching}>
@@ -348,12 +348,12 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
       >
         {guest ? (
           <>
-            <section className={`${styles.panel} ${styles.guestSummary}`} aria-labelledby="booking-summary">
+            <section className={`${styles.panel} ${styles.guestSummary}`} data-ui-motion="entrance" aria-labelledby="booking-summary">
               <h2 id="booking-summary">Thông tin đặt sân</h2>
               {courtDetails}
               {priceDetails}
             </section>
-            <section className={`${styles.panel} ${styles.contact}`} aria-labelledby="booking-contact">
+            <section className={`${styles.panel} ${styles.contact}`} data-ui-motion="entrance" aria-labelledby="booking-contact">
               <h2 id="booking-contact">Thông tin liên hệ</h2>
               <div className={styles.fields}>
                 <GuestField
@@ -395,7 +395,7 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
                   <p className={styles.hint} id="booking-code-hint" role="status" data-code-sent={codeRequested && !codePending ? "" : undefined}>
                     {codePending ? "Đang gửi mã xác minh…" : codeRequested ? "Mã đã được gửi. Kiểm tra hộp thư và nhập mã để tiếp tục." : "Mã xác minh sẽ được gửi đến email bạn nhập."}
                   </p>
-                  {codeError && <p className={styles.notice} data-tone="danger" role="alert">{codeError}</p>}
+                  {codeError && <p className={styles.notice} data-tone="danger" data-ui-motion="notice" role="alert">{codeError}</p>}
                 </div>
               </div>
               {actions}
@@ -403,11 +403,11 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
           </>
         ) : (
           <>
-            <section className={styles.panel} aria-labelledby="booking-summary">
+            <section className={styles.panel} data-ui-motion="entrance" aria-labelledby="booking-summary">
               <h2 id="booking-summary">Thông tin sân đã chọn</h2>
               {courtDetails}
             </section>
-            <section className={styles.panel} aria-labelledby="booking-pricing">
+            <section className={styles.panel} data-ui-motion="entrance" aria-labelledby="booking-pricing">
               <h2 id="booking-pricing">Chi tiết báo giá</h2>
               {priceDetails}
               {actions}

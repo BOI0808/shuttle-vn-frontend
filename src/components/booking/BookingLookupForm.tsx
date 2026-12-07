@@ -59,7 +59,7 @@ export function BookingLookupForm({ onSubmit, pending }: BookingLookupFormProps)
           readOnly={pending}
           className={cn("text-base tabular-nums sm:text-sm", error && "border-status-danger")}
         />
-        {error && <p id="lookup-code-error" role="alert" className="text-sm text-status-danger">{error}</p>}
+        {error && <p id="lookup-code-error" role="alert" className="text-sm text-status-danger" data-ui-motion="notice">{error}</p>}
       </div>
       <div className="space-y-1.5">
         <label htmlFor="contact" className="block text-sm font-semibold">
@@ -78,9 +78,9 @@ export function BookingLookupForm({ onSubmit, pending }: BookingLookupFormProps)
           className={cn("text-base sm:text-sm", contactError && "border-status-danger")}
         />
         <p id="lookup-contact-help" className="text-sm text-ink-secondary">Nhập số điện thoại hoặc email đã dùng khi đặt sân để xác minh.</p>
-        {contactError && <p id="lookup-contact-error" role="alert" className="text-sm text-status-danger">{contactError}</p>}
+        {contactError && <p id="lookup-contact-error" role="alert" className="text-sm text-status-danger" data-ui-motion="notice">{contactError}</p>}
       </div>
-      <Button type="submit" loading={pending} icon="search" className="hover:translate-y-0 hover:shadow-none">
+      <Button type="submit" loading={pending} icon="search">
         {pending ? "Đang tra cứu…" : "Tra cứu đơn"}
       </Button>
     </form>

@@ -102,7 +102,7 @@ export function ChatPanel({
       id={id}
       role="dialog"
       aria-labelledby={`${id}-title`}
-      hidden={!open}
+      data-open={open ? "" : undefined}
       className={styles.panel}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || event.nativeEvent.isComposing) return;

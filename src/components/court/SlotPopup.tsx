@@ -125,9 +125,11 @@ export function SlotPopup({
         </fieldset>
 
         {availabilityError ? (
-          <p role="alert" className={styles.quoteError}>Không thể cập nhật lịch sân. Hãy đóng hộp thoại và tải lại lịch.</p>
+          <p role="alert" className={styles.quoteError} data-ui-motion={customer ? "notice" : undefined}>
+            Không thể cập nhật lịch sân. Hãy đóng hộp thoại và tải lại lịch.
+          </p>
         ) : !endTime ? (
-          <p role="status" className={styles.unavailable}>
+          <p role="status" className={styles.unavailable} data-ui-motion={customer ? "notice" : undefined}>
             {maxDuration < DURATION_OPTIONS[0]
               ? "Khung giờ này không đủ 60 phút trống liên tiếp. Vui lòng chọn giờ khác."
               : "Thời lượng này không còn trống. Vui lòng chọn thời lượng khác."}
@@ -144,7 +146,7 @@ export function SlotPopup({
               <strong>{hasQuote ? formatCurrency(quotedPrice) : pricePreview.isFetching ? "Đang tải báo giá…" : "—"}</strong>
             </div>
             {priceUnavailable && (
-              <div className={styles.quoteError}>
+              <div className={styles.quoteError} data-ui-motion={customer ? "notice" : undefined}>
                 <p role="alert">Không tải được báo giá. Vui lòng thử lại.</p>
                 <Button type="button" variant="outline" onClick={() => void pricePreview.refetch()}>Tải lại báo giá</Button>
               </div>

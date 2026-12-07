@@ -91,7 +91,7 @@ export function ChangePasswordForm() {
             autoComplete="new-password" required error={errors.confirmPassword?.message}
             {...register("confirmPassword")} />
         </fieldset>
-        {change.isError && <p className={styles.error} role="alert">{getErrorMessage(change.error)}</p>}
+        {change.isError && <p className={styles.error} role="alert" data-ui-motion="notice">{getErrorMessage(change.error)}</p>}
         <div className={styles.actions}>
           <Button type="submit" loading={change.isPending}>
             {change.isPending ? "Đang cập nhật…" : "Cập nhật mật khẩu"}
@@ -99,7 +99,7 @@ export function ChangePasswordForm() {
         </div>
         <div role="status">
           {change.isPending && <span className="sr-only">Đang cập nhật mật khẩu.</span>}
-          {change.isSuccess && <p className={styles.success}>Mật khẩu đã được cập nhật.</p>}
+          {change.isSuccess && <p className={styles.success} data-ui-motion="notice">Mật khẩu đã được cập nhật.</p>}
         </div>
       </form>
     </>

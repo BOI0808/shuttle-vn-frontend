@@ -97,7 +97,11 @@ export function RegisterForm() {
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)} className={styles.form}>
-      {submitError && <p className={styles.notice} data-tone="danger" role="alert">{submitError}</p>}
+      {submitError && (
+        <p className={styles.notice} data-tone="danger" data-ui-motion="notice" role="alert">
+          {submitError}
+        </p>
+      )}
       <div className={styles.fieldPair}>
         <AuthField
           id="fullName" label="Họ và tên" autoComplete="name" placeholder="Nhập họ và tên"
@@ -126,7 +130,7 @@ export function RegisterForm() {
       />
       {feedback && (
         <p className={styles.notice} data-tone={feedback.isError ? "danger" : "success"}
-          role={feedback.isError ? "alert" : "status"}>
+          data-ui-motion="notice" role={feedback.isError ? "alert" : "status"}>
           {feedback.message}
         </p>
       )}

@@ -52,14 +52,6 @@
   outline-offset: 2px;
 }
 
-.datePicker > button,
-.datePicker [role="dialog"] button {
-  transition:
-    background-color var(--customer-motion-feedback) var(--customer-motion-standard),
-    border-color var(--customer-motion-feedback) var(--customer-motion-standard),
-    color var(--customer-motion-feedback) var(--customer-motion-standard);
-}
-
 .datePicker > button:not(:disabled):hover {
   border-color: var(--color-border-focus);
 }
@@ -70,22 +62,20 @@
 }
 
 .datePicker > button > span:last-child {
-  transition: rotate var(--customer-motion-feedback) var(--customer-motion-standard);
+  transition: rotate var(--motion-feedback) var(--motion-standard);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .datePicker [role="dialog"] {
-    --calendar-offset: -4px;
-    animation: calendarEnter var(--customer-motion-action) var(--customer-motion-arrive);
-  }
+.datePicker [role="dialog"] {
+  --calendar-offset: -4px;
+  animation: calendarEnter var(--motion-action) var(--motion-arrive);
+}
 
-  .datePicker [role="dialog"][data-placement="top"] {
-    --calendar-offset: 4px;
-  }
+.datePicker [role="dialog"][data-placement="top"] {
+  --calendar-offset: 4px;
+}
 
-  .monthLabel {
-    animation: monthEnter var(--customer-motion-feedback) var(--customer-motion-arrive);
-  }
+.monthLabel {
+  animation: monthEnter var(--motion-action) var(--motion-arrive);
 }
 
 @keyframes calendarEnter {

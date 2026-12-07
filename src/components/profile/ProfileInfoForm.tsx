@@ -105,7 +105,7 @@ export function ProfileInfoForm() {
               error={errors.phone?.message} {...register("phone")} />
             <dl className={styles.wide}>{email}</dl>
           </fieldset>
-          {update.isError && <p className={styles.error} role="alert">{getErrorMessage(update.error)}</p>}
+          {update.isError && <p className={styles.error} role="alert" data-ui-motion="notice">{getErrorMessage(update.error)}</p>}
           <div className={styles.actions}>
             <Button type="submit" loading={update.isPending}>{update.isPending ? "Đang lưu…" : "Lưu thay đổi"}</Button>
             <Button type="button" variant="outline" disabled={update.isPending} onClick={cancelEdit}>Hủy</Button>
@@ -114,7 +114,7 @@ export function ProfileInfoForm() {
       )}
       <div role="status">
         {update.isPending && <span className="sr-only">Đang lưu thông tin.</span>}
-        {saved && <p className={styles.success}>Thông tin đã được cập nhật.</p>}
+        {saved && <p className={styles.success} data-ui-motion="notice">Thông tin đã được cập nhật.</p>}
       </div>
     </>
   );

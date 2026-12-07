@@ -22,6 +22,7 @@ export function CustomerBookingDialog({
   return (
     <ModalDialog
       titleId={titleId}
+      motion="dialog"
       className={styles.overlay}
       onClose={onClose}
       preventClose={busy}

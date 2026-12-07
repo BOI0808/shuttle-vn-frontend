@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Inter } from "next/font/google";
 import "./globals.css";
+import "../styles/motion.css";
 import { Providers } from "./providers";
 
 const inter = Inter({

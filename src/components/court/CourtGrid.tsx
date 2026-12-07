@@ -162,7 +162,7 @@ export function CourtGrid({ date, showBookingDetails = false, readOnly = false, 
     <div className={styles.refreshStatus}>
       <span role="status">{isFetching && !isLoading ? "Đang cập nhật lịch sân…" : ""}</span>
       {gridHasError && (
-        <div className={styles.refreshError}>
+        <div className={styles.refreshError} data-ui-motion="notice">
           <p role="alert">Không thể cập nhật lịch sân. Vui lòng tải lại để chọn giờ.</p>
           <Button type="button" variant="outline" disabled={isFetching} onClick={() => void refetch()}>
             Tải lại lịch
@@ -206,7 +206,7 @@ export function CourtGrid({ date, showBookingDetails = false, readOnly = false, 
             <span className="tabular-nums">34 khung giờ · 05:00–22:00</span>
             <span className="inline-flex items-center gap-1.5">
               <span
-                className={cn("inline-block size-[7px] animate-pulse rounded-full bg-brand", customer && styles.liveDot)}
+                className="inline-block size-[7px] animate-pulse rounded-full bg-brand"
                 aria-hidden="true"
               />
               Cập nhật mỗi 30 giây
@@ -257,7 +257,7 @@ export function CourtGrid({ date, showBookingDetails = false, readOnly = false, 
             </thead>
             <tbody>
               {customer && isLoading && (
-                <tr aria-hidden="true">
+                <tr aria-hidden="true" className="animate-pulse">
                   <th scope="row"><span className={styles.placeholderName} /></th>
                   {Array.from({ length: TOTAL_SLOTS }, (_, index) => <td key={index} className={styles.placeholderSlot}>—</td>)}
                 </tr>

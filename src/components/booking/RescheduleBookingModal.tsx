@@ -159,7 +159,7 @@ export function RescheduleBookingModal({ booking, isStaff = false, onClose, vari
           <p className="mt-2 text-sm text-gray-600">{booking.bookingCode}: {booking.courtName}, {booking.date}, {booking.startTime} - {booking.endTime}</p>
         )}
         <p className={cn("mt-2 text-sm", customer ? "text-ink-secondary" : "text-gray-600")}>Đổi lịch có hiệu lực ngay. Lịch cũ và mới phải cách hiện tại ít nhất 1 giờ.</p>
-        {!eligible && <p role="alert" className="mt-3 text-sm text-red-700">Đơn không đủ điều kiện đổi lịch. Đơn đã thanh toán cần liên hệ nhân viên.</p>}
+        {!eligible && <p role="alert" className="mt-3 text-sm text-red-700" data-ui-motion={customer ? "notice" : undefined}>Đơn không đủ điều kiện đổi lịch. Đơn đã thanh toán cần liên hệ nhân viên.</p>}
         <form className={customer ? "mt-3 space-y-3" : "mt-5 space-y-4"} onSubmit={preview ? submit : getPreview}
           onKeyDown={customer ? (event) => {
             if (event.key !== "Escape") return;
@@ -196,12 +196,12 @@ export function RescheduleBookingModal({ booking, isStaff = false, onClose, vari
             </label>
           </fieldset>
           {courtsLoading && <p role={customer ? "status" : undefined} className="text-sm text-gray-600">Đang tải danh sách sân...</p>}
-          {courtsError && <p role="alert" className="text-sm text-red-700">{getErrorMessage(courtsErrorDetail)}</p>}
+          {courtsError && <p role="alert" className="text-sm text-red-700" data-ui-motion={customer ? "notice" : undefined}>{getErrorMessage(courtsErrorDetail)}</p>}
           {customer && loadingPreview && <p role="status" className="text-sm text-ink-secondary">Đang tải báo giá đổi lịch…</p>}
           {customer && reschedule.isPending && <p role="status" className="text-sm text-ink-secondary">Đang gửi yêu cầu đổi lịch…</p>}
           {preview && (customer ? (
-            <div className="space-y-2">
-              <h3 className={cn(styles.previewHeading, "text-sm font-semibold")}>Kiểm tra lịch mới và tổng tiền</h3>
+            <div className="space-y-2" data-ui-motion="entrance">
+              <h3 className="text-sm font-semibold">Kiểm tra lịch mới và tổng tiền</h3>
               <dl className={cn(styles.fields, "rounded-lg border border-line bg-surface-bg p-3")}>
                 <BookingField label="Lịch hiện tại">
                   <span className="block">{booking.courtName}</span>
@@ -216,7 +216,7 @@ export function RescheduleBookingModal({ booking, isStaff = false, onClose, vari
                 <BookingField label="Tổng tiền cũ">{formatCurrency(booking.totalCost)}</BookingField>
                 <BookingField label="Tổng tiền mới">{formatCurrency(preview.quote!.totalCost!)}</BookingField>
               </dl>
-              {preview.requiresRefund && <p role="alert" className="text-sm text-status-warning">Vui lòng liên hệ nhân viên để đổi lịch cho đơn đã thanh toán.</p>}
+              {preview.requiresRefund && <p role="alert" className="text-sm text-status-warning" data-ui-motion="notice">Vui lòng liên hệ nhân viên để đổi lịch cho đơn đã thanh toán.</p>}
             </div>
           ) : (
             <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm"><p>Tổng tiền cũ: {formatCurrency(booking.totalCost)}</p><p className="mt-2 font-semibold">Tổng tiền mới: {formatCurrency(preview.quote!.totalCost!)}</p>{preview.requiresRefund && <p className="mt-2 text-amber-800">Phải hoàn đủ {formatCurrency(booking.totalCost)} ngoài hệ thống. Hóa đơn thay thế chưa thanh toán; thu mới là thao tác riêng.</p>}</div>
@@ -228,7 +228,7 @@ export function RescheduleBookingModal({ booking, isStaff = false, onClose, vari
             <label className="block space-y-1 text-sm"><span>Lý do hoàn</span><input required value={refundReason} onChange={(event) => setRefundReason(event.target.value)} className={fieldClass} /></label>
             <label className="flex items-start gap-2 text-sm"><input required type="checkbox" checked={refundConfirmed} onChange={(event) => setRefundConfirmed(event.target.checked)} />Đã hoàn đủ tiền ngoài hệ thống; nếu lưu thất bại phải đối chiếu, không hoàn lần nữa.</label>
           </fieldset>}
-          {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+          {error && <p role="alert" className="text-sm text-red-700" data-ui-motion={customer ? "notice" : undefined}>{error}</p>}
           <div className="flex flex-wrap justify-end gap-2">
             <Button type="button" variant="outline" className="w-auto" disabled={busy || uncertain} onClick={onClose}>Đóng</Button>
             {preview && <Button type="button" variant="outline" className="w-auto" disabled={busy || uncertain} onClick={() => { setPreview(null); attempt.current = null; setError(""); }}>Sửa lịch</Button>}

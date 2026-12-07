@@ -131,7 +131,12 @@ export function CustomerNav() {
         </div>
       </div>
 
-      <nav id={MOBILE_NAV_ID} aria-label="Menu di động" className={styles.mobileNav} hidden={!mobileOpen}>
+      <nav
+        id={MOBILE_NAV_ID}
+        aria-label="Menu di động"
+        className={styles.mobileNav}
+        data-open={mobileOpen ? "" : undefined}
+      >
         <div className={styles.container}>
           {renderLinks(true)}
           <HotlineLink

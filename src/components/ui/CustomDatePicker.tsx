@@ -167,6 +167,7 @@ export function CustomDatePicker({
         ref={triggerRef}
         id={id}
         type="button"
+        data-ui-motion={customer ? "tab" : undefined}
         disabled={disabled}
         onClick={() => {
           if (!disabled) {
@@ -233,6 +234,7 @@ export function CustomDatePicker({
               <button
                 type="button"
                 onClick={prevMonth}
+                data-ui-motion={customer ? "tab" : undefined}
                 aria-label="Tháng trước"
                 className="flex size-[32px] items-center justify-center rounded-[8px] text-ink-secondary transition-colors hover:bg-surface-soft hover:text-ink"
               >
@@ -243,6 +245,7 @@ export function CustomDatePicker({
               <button
                 type="button"
                 onClick={nextMonth}
+                data-ui-motion={customer ? "tab" : undefined}
                 aria-label="Tháng sau"
                 className="flex size-[32px] items-center justify-center rounded-[8px] text-ink-secondary transition-colors hover:bg-surface-soft hover:text-ink"
               >
@@ -285,6 +288,7 @@ export function CustomDatePicker({
                 <button
                   key={d}
                   type="button"
+                  data-ui-motion={customer ? "tab" : undefined}
                   onClick={() => handleSelectDay(d)}
                   aria-label={customer ? formatDateDisplay(currentStr, true) : undefined}
                   aria-pressed={customer ? isSelected : undefined}
@@ -307,6 +311,7 @@ export function CustomDatePicker({
             <button
               type="button"
               onClick={selectToday}
+              data-ui-motion={customer ? "tab" : undefined}
               className="text-brand-strong hover:underline cursor-pointer"
             >
               Hôm nay

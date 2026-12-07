@@ -22,7 +22,7 @@ export function AuthPage({
 }: AuthPageProps) {
   return (
     <main className={styles.page}>
-      <div className={styles.card} data-route={route}>
+      <div className={styles.card} data-route={route} data-ui-motion="entrance">
         <div className={styles.cardHeader}>
           <h1>{title}</h1>
           <p>{description}</p>
@@ -38,7 +38,7 @@ export function AuthPage({
         )}
         <p className={styles.note}>{note}</p>
       </div>
-      <div className={styles.intro}>
+      <div className={styles.intro} data-ui-motion="entrance">
         <h2 className={styles.introTitle}>{intro.title}</h2>
         <p>{intro.description}</p>
         <div className={styles.introDetails}>
