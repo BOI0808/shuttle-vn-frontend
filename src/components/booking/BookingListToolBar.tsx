@@ -1,6 +1,7 @@
 "use client";
 
 import { Input } from "@/components/ui/Input";
+import { SegmentedButton, SegmentedControl } from "@/components/ui/SegmentedControl";
 import { BOOKING_STATUS_LABEL } from "@/config/app";
 import type { BookingStatus } from "@/types";
 import styles from "./customer-booking.module.css";
@@ -18,20 +19,17 @@ interface BookingListToolbarProps {
 export function BookingListToolbar({ activeTab, onTabChange, search, onSearchChange }: BookingListToolbarProps) {
   return (
     <div className={styles.toolbar}>
-      <div className={styles.filters} role="group" aria-label="Lọc theo trạng thái đặt sân">
+      <SegmentedControl aria-label="Lọc theo trạng thái đặt sân">
         {FILTERS.map((status) => (
-          <button
+          <SegmentedButton
             key={status}
-            type="button"
-            className={styles.filter}
-            data-ui-motion="tab"
             aria-pressed={activeTab === status}
             onClick={() => onTabChange(status)}
           >
             {status === "all" ? "Tất cả" : BOOKING_STATUS_LABEL[status]}
-          </button>
+          </SegmentedButton>
         ))}
-      </div>
+      </SegmentedControl>
       <div role="search">
         <label htmlFor="booking-history-search" className="sr-only">Tìm theo mã đặt sân</label>
         <Input

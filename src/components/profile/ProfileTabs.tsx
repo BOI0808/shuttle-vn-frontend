@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { cn } from "@/utils";
+import { SegmentedButton, SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ChangePasswordForm } from "./ChangePasswordForm";
 import { ProfileInfoForm } from "./ProfileInfoForm";
 
@@ -46,37 +46,27 @@ export function ProfileTabs({ ariaLabel, tabListClassName, panelClassName }: Pro
 
   return (
     <>
-      <div
-        role="tablist"
-        aria-label={ariaLabel}
-        className={cn("inline-flex gap-1 rounded-[10px] border border-line bg-surface-soft p-1", tabListClassName)}
-      >
+      <SegmentedControl role="tablist" aria-label={ariaLabel} className={tabListClassName}>
         {TABS.map(({ id, label }, index) => {
           const isActive = activeTab === id;
 
           return (
-            <button
+            <SegmentedButton
               key={id}
               ref={(button) => { tabButtons.current[index] = button; }}
               id={`${idPrefix}-tab-${id}`}
-              type="button"
               role="tab"
               aria-selected={isActive}
               aria-controls={`${idPrefix}-panel-${id}`}
               tabIndex={isActive ? 0 : -1}
-              data-ui-motion="tab"
               onClick={() => setActiveTab(id)}
               onKeyDown={(event) => handleTabKeys(event, index)}
-              className={cn(
-                "inline-flex items-center rounded-[7px] px-4 py-2 font-sans text-[13px] font-semibold transition-all duration-150",
-                isActive ? "bg-white text-ink shadow-xs" : "text-ink-secondary hover:text-ink",
-              )}
             >
               {label}
-            </button>
+            </SegmentedButton>
           );
         })}
-      </div>
+      </SegmentedControl>
 
       {TABS.map(({ id, Panel }) => (
         <section

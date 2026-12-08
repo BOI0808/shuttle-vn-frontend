@@ -10,6 +10,7 @@ import { RevenueReportView } from "@/components/admin/RevenueReportView";
 import { Button } from "@/components/ui/Button";
 import { CustomDatePicker } from "@/components/ui/CustomDatePicker";
 import { Label } from "@/components/ui/Label";
+import { SegmentedButton, SegmentedControl } from "@/components/ui/SegmentedControl";
 
 import { useCourtUsageStats, useRevenueStats } from "@/hooks";
 
@@ -118,22 +119,22 @@ export default function StatisticsClient() {
           </div>
 
           <div>
-            <Label>Nhóm theo</Label>
-            <div className="flex items-center gap-2">
+            <span id="stats-group-by-label" className="mb-1.5 block font-sans text-xs font-semibold text-ink-secondary">
+              Nhóm theo
+            </span>
+            <SegmentedControl aria-labelledby="stats-group-by-label">
               {GROUP_BY_OPTIONS.map((option) => (
-                <Button
+                <SegmentedButton
                   key={option.value}
-                  data-admin-motion="tab"
-                  type="button"
-                  variant={draft.groupBy === option.value ? "outline" : "ghost"}
+                  aria-pressed={draft.groupBy === option.value}
                   onClick={() =>
                     setDraft((current) => ({ ...current, groupBy: option.value }))
                   }
                 >
                   {option.label}
-                </Button>
+                </SegmentedButton>
               ))}
-            </div>
+            </SegmentedControl>
           </div>
 
           <div className="sm:ml-auto">

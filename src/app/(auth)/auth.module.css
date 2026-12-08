@@ -360,6 +360,39 @@
     background: var(--color-status-info-bg);
   }
 
+  .intro[data-has-image] {
+    position: relative;
+    overflow: hidden;
+    align-content: end;
+    background: #082c2c;
+    color: #fff;
+  }
+
+  .introImage {
+    object-fit: cover;
+    object-position: center 38%;
+  }
+
+  .intro[data-has-image]::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(5 30 37 / 66%), rgb(4 34 30 / 88%));
+    content: "";
+  }
+
+  .intro[data-has-image] > :is(.introTitle, p, .introDetails) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .intro[data-has-image] p {
+    color: #eaf5f4;
+  }
+
+  .intro[data-has-image] .introDetails {
+    border-color: rgb(255 255 255 / 38%);
+  }
+
   .introTitle {
     max-width: 16ch;
     margin-bottom: 24px;

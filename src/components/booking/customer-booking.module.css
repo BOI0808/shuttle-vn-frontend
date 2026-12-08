@@ -67,33 +67,6 @@
   border-color: color-mix(in srgb, var(--color-border-input) 40%, var(--color-text-muted));
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-width: 0;
-}
-
-.filter {
-  min-height: 44px;
-  border-radius: 8px;
-  padding-inline: 12px;
-  color: var(--color-text-secondary);
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.filter:hover {
-  background: var(--color-surface-soft);
-}
-
-.filter[aria-pressed="true"] {
-  background: var(--color-brand-strong);
-  color: white;
-}
-
-.filter:focus-visible,
 .textLink:focus-visible {
   outline: 2px solid var(--color-brand-primary);
   outline-offset: 2px;
@@ -296,11 +269,6 @@
 
   .historyHeader h1 {
     font-size: 1.375rem;
-  }
-
-  .filter {
-    padding-inline: 8px;
-    font-size: 0.8125rem;
   }
 }
 
