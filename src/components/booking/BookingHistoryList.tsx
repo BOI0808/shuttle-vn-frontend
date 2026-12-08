@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonVariants } from "@/components/ui/Button";
 import { useAllMyBookings, useCancelBooking } from "@/hooks/useBooking";
 import { canRescheduleBooking, cn, getErrorMessage } from "@/utils";
 import type { BookingDetail } from "@/types";
@@ -94,7 +94,8 @@ export function BookingHistoryList() {
         <h1 ref={heading} tabIndex={-1}>Lịch sử đặt sân</h1>
         <Link
           href="/courts"
-          className={cn(styles.bookLink, "inline-flex min-h-11 items-center rounded-lg bg-brand-strong px-4 text-sm font-semibold text-white hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand")}
+          data-ui-button=""
+          className={buttonVariants()}
         >
           Đặt sân
         </Link>

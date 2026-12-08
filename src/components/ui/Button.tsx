@@ -27,11 +27,29 @@ const sizeClasses = {
   lg: "h-[48px] px-6 py-3.5 text-[15px] rounded-[8px]",
 };
 
-export function Button({
-  loading = false,
+export function buttonVariants({
   variant = "primary",
   size = "md",
   fullWidth = false,
+  className,
+}: Pick<ButtonProps, "variant" | "size" | "fullWidth" | "className"> = {}) {
+  return cn(
+    "items-center justify-center gap-2 font-sans font-semibold",
+    "transition-all duration-200 ease-out active:scale-[0.98] cursor-pointer",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
+    "disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:active:scale-100",
+    fullWidth ? "flex w-full" : "inline-flex",
+    variantClasses[variant],
+    sizeClasses[size],
+    className
+  );
+}
+
+export function Button({
+  loading = false,
+  variant,
+  size,
+  fullWidth,
   icon,
   disabled,
   className,
@@ -42,16 +60,7 @@ export function Button({
     <button
       data-ui-button=""
       disabled={disabled || loading}
-      className={cn(
-        "items-center justify-center gap-2 font-sans font-semibold",
-        "transition-all duration-200 ease-out active:scale-[0.98] cursor-pointer",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
-        "disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:active:scale-100",
-        fullWidth ? "flex w-full" : "inline-flex",
-        variantClasses[variant],
-        sizeClasses[size],
-        className
-      )}
+      className={buttonVariants({ variant, size, fullWidth, className })}
       {...props}
     >
       {loading && (

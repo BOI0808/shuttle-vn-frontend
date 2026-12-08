@@ -174,7 +174,6 @@
   padding: 16px;
 }
 
-.bookLink,
 .textLink,
 .courtSelect [role="option"] {
   transition:
@@ -197,7 +196,6 @@
   }
 }
 
-.bookLink:active,
 .textLink:active,
 .datePicker button:not(:disabled):active,
 .courtSelect [role="option"]:not([aria-disabled="true"]):active {

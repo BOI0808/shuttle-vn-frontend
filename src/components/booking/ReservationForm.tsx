@@ -7,7 +7,7 @@ import { ArrowLeft, CircleAlert, CircleCheck } from "lucide-react";
 import { isAxiosError } from "axios";
 import { format, isValid, parseISO } from "date-fns";
 import { vi } from "date-fns/locale";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useCreateBooking, useCreateGuestBooking, usePricePreview } from "@/hooks/useBooking";
 import { useCourt } from "@/hooks/useCourt";
@@ -64,7 +64,9 @@ export function ReservationForm({ guest = false }: { guest?: boolean }) {
           <CircleAlert className={styles.invalidIcon} size={24} aria-hidden="true" />
           <h1 className={styles.title}>Thông tin đặt sân không hợp lệ</h1>
           <p>Hãy quay lại lịch sân và chọn sân, ngày chơi và khung giờ.</p>
-          <Link className={styles.secondaryLink} href="/courts">Quay lại chọn sân</Link>
+          <Link href="/courts" data-ui-button="" className={buttonVariants({ variant: "outline" })}>
+            Quay lại chọn sân
+          </Link>
         </section>
       </div>
     );
@@ -238,7 +240,7 @@ function Reservation({ selection, guest }: { selection: Selection; guest: boolea
             <dd>{successCode}</dd>
           </dl>
           <p>{guest ? "Lưu mã để tra cứu thông tin đặt sân." : "Theo dõi thông tin đặt sân trong lịch sử của bạn."}</p>
-          <Link className={styles.primaryLink} href={guest ? "/lookup" : "/my-bookings"}>
+          <Link href={guest ? "/lookup" : "/my-bookings"} data-ui-button="" className={buttonVariants()}>
             {guest ? "Tra cứu đặt sân" : "Xem lịch sử đặt sân"}
           </Link>
         </section>
